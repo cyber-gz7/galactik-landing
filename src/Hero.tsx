@@ -66,7 +66,7 @@ export function Hero({watch,version}:{watch:()=>void,version:string}){
      <div className="kicker"><Radio size={20}/> Para TikTok LIVE</div>
      <h1 id="headline">Tu chat cambia<br/><em>el juego.</em></h1>
      <p>Haz que los regalos de TikTok activen efectos en <strong>Minecraft, Roblox y GTA.</strong> Voz, alertas y overlays en una sola app para Windows.</p>
-     <div className="intro-actions"><Download short/><button type="button" className="button ghost" onClick={watch} data-event="trailer"><Play fill="currentColor" size={16}/> Ver tráiler <small>0:40</small></button></div>
+     <div className="intro-actions"><Download short/><button type="button" className="button ghost" onClick={watch} data-event="trailer"><Play fill="currentColor" size={16}/> Ver tráiler <small>0:25</small></button></div>
      <div className="compat"><span className="computer">Windows 10 y 11</span><span className="phone">Para Windows</span><i/>v{version}<i/>Sin tarjeta</div>
     </div>
     <LiveDemo/>

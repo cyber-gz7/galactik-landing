@@ -186,7 +186,7 @@ function App(){
    <small>© {new Date().getFullYear()} GZ7 · Herramienta independiente, sin afiliación oficial con TikTok, Mojang, Roblox ni Rockstar Games.</small>
   </footer>
   {view&&<Dialog label={view.type==='video'?'Tráiler de Galactik':view.type==='game'?games[view.index].title:panels[view.index][1]} close={()=>display(null)}>
-    {view.type==='video'?<video controls playsInline autoPlay poster={media('./art/poster.jpg')} src={media('./galactik.mp4')} aria-label="Presentación de Galactik con música, texto y simulaciones de regalos"/>:view.type==='game'?
+    {view.type==='video'?<video controls playsInline autoPlay poster={media('./art/poster.jpg')} src={media('./galactik.mp4')} aria-label="Tráiler de Galactik App narrado en español"><track kind="captions" srcLang="es" label="Español" src={media('./galactik-es.vtt')}/></video>:view.type==='game'?
      <GameDemo index={view.index}/>:
      <img src={media('./shots/'+panels[view.index][0]+'.webp')} alt={'Captura de '+panels[view.index][1]}/>}
   </Dialog>}

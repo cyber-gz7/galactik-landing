@@ -17,7 +17,7 @@ if(process.argv.includes('--portable')){
  const link=html.match(/<link rel="stylesheet"[^>]+href="(.+?\.css)">/)
  const js=await readFile('dist/'+script[1],'utf8')
  let css=await readFile('dist/'+link[1],'utf8')
- const types={webp:'image/webp',png:'image/png',jpg:'image/jpeg',woff2:'font/woff2',mp4:'video/mp4',m4a:'audio/mp4'}
+ const types={webp:'image/webp',png:'image/png',jpg:'image/jpeg',woff2:'font/woff2',mp4:'video/mp4',vtt:'text/vtt',m4a:'audio/mp4'}
  const assets={}
  for(const name of await readdir('public',{recursive:true})){
   const type=types[name.split('.').at(-1)]
