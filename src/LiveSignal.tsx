@@ -89,9 +89,9 @@ export default function LiveSignal() {
             const d = `M0 ${y} C 40 ${y}, 40 80, 80 80`;
             return (
               <g key={y}>
-                <path d={d} fill="none" stroke={active ? '#00e5ff55' : '#26263a'} strokeWidth="1" />
+                <path d={d} fill="none" stroke={active ? '#d6a8ff55' : '#26263a'} strokeWidth="1" />
                 {active && (
-                  <path key={shot} d={d} fill="none" stroke="#00e5ff" strokeWidth="2.5" strokeLinecap="round" className="gk-pulse" />
+                  <path key={shot} d={d} fill="none" stroke="#d6a8ff" strokeWidth="2.5" strokeLinecap="round" className="gk-pulse" />
                 )}
               </g>
             );

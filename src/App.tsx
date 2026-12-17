@@ -18,6 +18,7 @@ import {
   Zap,
 } from 'lucide-react';
 import LiveSignal from './LiveSignal';
+import { HoloWindow, MOCK_TABS } from './Mockups';
 import {
   DISCORD_USER,
   DOWNLOAD_URL,
@@ -27,7 +28,6 @@ import {
   PASSES,
   PLANS,
   RELEASES_API,
-  SHOTS,
   STEPS,
   TIMELINE,
   WHATSAPP_URL,
@@ -167,7 +167,7 @@ function Hero({ version }: { version: string }) {
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-ob-line bg-ob-panel/80 px-3 py-1.5 text-xs font-semibold text-ink-soft backdrop-blur">
-            <span className="h-1.5 w-1.5 rounded-full bg-cyan shadow-[0_0_8px_#00e5ff]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-cyan shadow-[0_0_8px_#d6a8ff]" />
             Versión {version} · Hecha en Perú 🇵🇪
           </div>
           <h1 className="mt-6 font-display text-[2.6rem] font-bold leading-[1.02] tracking-[-0.03em] text-ink sm:text-6xl xl:text-7xl">
@@ -285,51 +285,42 @@ function Features() {
 
 function Showcase() {
   const [active, setActive] = useState(0);
-  const shot = SHOTS[active];
+  const tab = MOCK_TABS[active];
+  const Comp = tab.Comp;
   return (
     <section id="app" className="relative isolate overflow-hidden py-24 sm:py-32">
-      <div className="absolute inset-x-0 top-1/3 -z-10 mx-auto h-[600px] max-w-5xl rounded-full bg-neon/15 blur-[160px]" />
+      <div className="absolute inset-x-0 top-1/4 -z-10 mx-auto h-[700px] max-w-6xl rounded-full bg-neon/25 blur-[180px]" />
+      <div className="absolute -left-40 bottom-0 -z-10 h-[400px] w-[400px] rounded-full bg-[#ff4fa3]/10 blur-[140px]" />
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <SectionTitle eyebrow="La app por dentro" title="Así se ve de verdad" text="Capturas reales de la app, sin maquillaje. Toca cada pestaña." />
+        <SectionTitle eyebrow="La app por dentro" title="Así se mueve en tu directo" text="El diseño nuevo de la app, en vivo. Toca cada pestaña y pasa el mouse por encima." />
 
         <div className="gk-reveal mt-12 flex flex-wrap justify-center gap-2">
-          {SHOTS.map((s, i) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => setActive(i)}
-              className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
-                i === active ? 'border-neon bg-neon text-white shadow-[0_0_24px_-4px_rgba(157,78,221,0.9)]' : 'border-ob-line bg-ob-panel text-ink-soft hover:text-ink'
-              }`}
-            >
-              {s.tab}
-            </button>
-          ))}
+          {MOCK_TABS.map((s, i) => {
+            const Icon = s.icon;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setActive(i)}
+                className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                  i === active ? 'border-neon-hi bg-neon text-white shadow-[0_0_28px_-4px_rgba(157,78,221,1)]' : 'border-neon/25 bg-ob-panel text-ink-soft hover:border-neon/60 hover:text-ink'
+                }`}
+              >
+                <Icon className="h-4 w-4" /> {s.label}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="gk-reveal mx-auto mt-10 max-w-6xl">
-          <div className="gk-corner overflow-hidden rounded-xl border border-ob-line bg-ob-panel shadow-[0_40px_120px_-30px_rgba(157,78,221,0.55)]">
-            <div className="flex items-center gap-2 border-b border-ob-line bg-ob-raised/80 px-4 py-3">
-              <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
-              <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
-              <span className="h-3 w-3 rounded-full bg-[#28c840]" />
-              <span className="ml-3 font-mono text-xs text-ink-soft">Galactik App — {shot.tab}</span>
+        <div className="gk-reveal mx-auto mt-10 max-w-5xl">
+          <HoloWindow title={tab.label}>
+            <div key={tab.id} className="gk-pop">
+              <Comp />
             </div>
-            <div className="relative aspect-[1100/829] w-full bg-ob">
-              {SHOTS.map((s, i) => (
-                <img
-                  key={s.id}
-                  src={s.img}
-                  alt={`Pantalla de ${s.tab} en Galactik App`}
-                  loading={i === 0 ? 'eager' : 'lazy'}
-                  className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-500 ${i === active ? 'opacity-100' : 'opacity-0'}`}
-                />
-              ))}
-            </div>
-          </div>
-          <div className="mt-6 text-center">
-            <h3 className="font-display text-2xl font-bold text-ink">{shot.title}</h3>
-            <p className="mx-auto mt-2 max-w-xl text-ink-soft">{shot.text}</p>
+          </HoloWindow>
+          <div className="mt-8 text-center">
+            <h3 className="font-display text-2xl font-bold text-ink">{tab.title}</h3>
+            <p className="mx-auto mt-2 max-w-xl text-ink-soft">{tab.text}</p>
           </div>
         </div>
       </div>
@@ -411,7 +402,7 @@ function Story() {
             <li key={t.title} className="gk-reveal relative" style={{ transitionDelay: `${i * 70}ms` }}>
               <span
                 className={`absolute -left-[41px] top-6 grid h-4 w-4 place-items-center rounded-full border-2 ${
-                  i === TIMELINE.length - 1 ? 'border-cyan bg-cyan shadow-[0_0_14px_#00e5ff]' : 'border-neon bg-ob'
+                  i === TIMELINE.length - 1 ? 'border-cyan bg-cyan shadow-[0_0_14px_#d6a8ff]' : 'border-neon bg-ob'
                 }`}
               />
               <div className="rounded-xl border border-ob-line bg-ob-panel p-6 transition hover:border-neon/50">
@@ -599,7 +590,8 @@ export default function App() {
   const version = useVersion();
   useReveal();
   return (
-    <div className="min-h-screen bg-ob font-sans text-ink antialiased">
+    <div className="relative isolate min-h-screen bg-ob font-sans text-ink antialiased">
+      <div aria-hidden className="gk-aurora pointer-events-none fixed inset-0 -z-10" />
       <Nav version={version} />
       <main>
         <Hero version={version} />
