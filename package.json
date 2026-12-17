@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "tsc --noEmit && vite build && node studio/prerender.mjs",
+    "portable": "tsc --noEmit && vite build && node studio/prerender.mjs --portable",
     "preview": "vite preview"
   },
   "dependencies": {
