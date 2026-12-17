@@ -1,903 +1,618 @@
-import React, { useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
-  Sparkles,
-  Download,
-  Zap,
-  Crown,
-  ShieldCheck,
-  CheckCircle2,
-  Tv,
-  Gamepad2,
-  Box,
-  Flame,
-  Volume2,
-  Mic,
-  MessageSquare,
-  Gift,
-  Trophy,
-  ChevronDown,
-  Copy,
-  Check,
-  ExternalLink,
-  Users,
-  Clock,
-  Layers,
   ArrowRight,
-  Play,
-  Share2,
-  CheckCheck,
-  Radio,
-  Sliders,
+  Check,
+  ChevronDown,
+  Cloud,
+  Cpu,
   Disc3,
-  Laptop
+  Download,
+  Gamepad2,
+  Heart,
+  Layers,
+  MessageCircle,
+  Mic,
+  Music2,
+  Play,
+  Sparkles,
+  Zap,
 } from 'lucide-react';
+import LiveSignal from './LiveSignal';
+import {
+  DISCORD_USER,
+  DOWNLOAD_URL,
+  FALLBACK_VERSION,
+  FAQS,
+  FEATURES,
+  PASSES,
+  PLANS,
+  RELEASES_API,
+  SHOTS,
+  STEPS,
+  TIMELINE,
+  WHATSAPP_URL,
+} from './data';
 
-// Enlaces oficiales configurados según solicitud
-const WHATSAPP_URL = 'https://wa.me/@cybergz7';
-// Cada release sube también una copia sin número de versión: el botón siempre baja la última.
-const DOWNLOAD_URL = 'https://github.com/cyber-gz7/galactik-landing/releases/latest/download/Galactik.Live_x64-setup.exe';
-const DISCORD_USER = 'cj7_tutoriales';
+const FEATURE_ICONS = { games: Gamepad2, zap: Zap, layers: Layers, mic: Mic, music: Music2, cpu: Cpu } as const;
 
-export default function App() {
-  const [currency, setCurrency] = useState<'USD' | 'PEN'>('USD');
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [copiedCode, setCopiedCode] = useState(false);
-  const [duelSide, setDuelSide] = useState<'left' | 'right'>('left');
-  const [simWins, setSimWins] = useState(14);
+function useVersion() {
+  const [version, setVersion] = useState(FALLBACK_VERSION);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch(RELEASES_API, { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { tag_name?: string } | null) => {
+        if (j?.tag_name) setVersion(j.tag_name.replace(/^v/, ''));
+      })
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, []);
+  return version;
+}
 
-  const handleCopyDemoRef = () => {
-    navigator.clipboard.writeText('REF-GZ7PRO');
-    setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 2000);
-  };
+function useReveal() {
+  useEffect(() => {
+    const els = document.querySelectorAll<HTMLElement>('.gk-reveal');
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-in');
+            io.unobserve(e.target);
+          }
+        }),
+      { threshold: 0.12 },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+}
 
+function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#09080F] text-[#E6EDF3] font-sans overflow-x-hidden selection:bg-[#8B5CF6]/30">
-      {/* ================= 1. NAVEGACIÓN ================= */}
-      <header className="sticky top-0 z-50 border-b border-white/[0.07] bg-[#09080F]/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <a href="#" className="flex shrink-0 items-center gap-3" aria-label="Galactik Live, inicio">
-            <img src="./galactk-logo.png" alt="" width={40} height={40} className="h-10 w-10 object-contain drop-shadow-[0_0_14px_rgba(139,92,246,0.7)]" />
-            <span className="text-lg font-extrabold leading-none tracking-wide text-white">
-              GALACTIK <span className="text-[#A78BFA]">LIVE</span>
-            </span>
-            <span className="hidden rounded-md border border-[#8B5CF6]/40 bg-[#8B5CF6]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#C4B5FD] sm:inline">
-              v2.9.3
-            </span>
-          </a>
+    <p className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.28em] text-cyan">
+      <span className="h-px w-6 bg-cyan/70" />
+      {children}
+    </p>
+  );
+}
 
-          <nav className="hidden xl:flex items-center gap-7 text-[13px] font-semibold text-[#B8B2C8]" aria-label="Principal">
-            <a href="#features" className="hover:text-white transition-colors">Funciones</a>
-            <a href="#roblox" className="hover:text-white transition-colors">Roblox GvG</a>
-            <a href="#minecraft" className="hover:text-white transition-colors">Minecraft</a>
-            <a href="#alerts" className="hover:text-white transition-colors">Croma Key</a>
-            <a href="#tts" className="hover:text-white transition-colors">Voz TTS</a>
-            <a href="#pricing" className="hover:text-white transition-colors">Precios</a>
-            <a href="#referrals" className="hover:text-white transition-colors">Referidos</a>
-            <a href="#faq" className="hover:text-white transition-colors">FAQ</a>
-          </nav>
+function SectionTitle({ eyebrow, title, text }: { eyebrow: string; title: ReactNode; text?: string }) {
+  return (
+    <div className="gk-reveal mx-auto max-w-2xl text-center">
+      <div className="flex justify-center">
+        <Eyebrow>{eyebrow}</Eyebrow>
+      </div>
+      <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl">{title}</h2>
+      {text && <p className="mt-4 text-base leading-relaxed text-ink-soft sm:text-lg">{text}</p>}
+    </div>
+  );
+}
 
-          <div className="flex items-center gap-2">
-            <span
-              title={`Escríbenos por Discord a ${DISCORD_USER}. Servidor oficial próximamente.`}
-              className="hidden 2xl:flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-[#B8B2C8]"
-            >
-              <Disc3 className="h-3.5 w-3.5 text-[#818CF8]" /> {DISCORD_USER}
-            </span>
-            <a
-              href={WHATSAPP_URL}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="WhatsApp"
-              className="flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-xs font-bold text-[#34D399] hover:bg-white/5 transition-colors"
-            >
-              <MessageSquare className="h-4 w-4" />
-              <span className="hidden sm:inline">WhatsApp</span>
+function DownloadButton({ big = false }: { big?: boolean }) {
+  return (
+    <a
+      href={DOWNLOAD_URL}
+      className={`gk-btn-main inline-flex items-center justify-center gap-2.5 rounded-lg font-display font-bold text-white ${
+        big ? 'px-7 py-4 text-base' : 'px-5 py-3 text-sm'
+      }`}
+    >
+      <Download className={big ? 'h-5 w-5' : 'h-4 w-4'} />
+      Descargar gratis para Windows
+    </a>
+  );
+}
+
+function Nav({ version }: { version: string }) {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 20);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+  const links = [
+    ['#funciones', 'Funciones'],
+    ['#app', 'La app'],
+    ['#historia', 'Historia'],
+    ['#planes', 'Planes'],
+    ['#preguntas', 'Preguntas'],
+  ];
+  return (
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-all ${
+        scrolled ? 'border-b border-ob-line bg-ob/85 backdrop-blur-xl' : 'bg-transparent'
+      }`}
+    >
+      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
+        <a href="#inicio" className="flex items-center gap-2.5">
+          <img src="./galactk-logo.png" alt="" className="h-9 w-9 drop-shadow-[0_0_12px_rgba(157,78,221,0.7)]" />
+          <span className="font-display text-lg font-bold tracking-tight text-ink">
+            Galactik <span className="text-neon-hi">App</span>
+          </span>
+          <span className="hidden rounded border border-ob-line px-1.5 py-0.5 font-mono text-[10px] text-ink-soft sm:inline">
+            v{version}
+          </span>
+        </a>
+        <div className="hidden items-center gap-7 text-sm font-medium text-ink-soft lg:flex">
+          {links.map(([href, label]) => (
+            <a key={href} href={href} className="transition hover:text-ink">
+              {label}
             </a>
+          ))}
+        </div>
+        <a
+          href={DOWNLOAD_URL}
+          className="inline-flex items-center gap-2 rounded-lg border border-neon/50 bg-neon/15 px-4 py-2 text-sm font-bold text-ink transition hover:bg-neon/30"
+        >
+          <Download className="h-4 w-4" /> <span className="hidden sm:inline">Descargar</span>
+        </a>
+      </nav>
+    </header>
+  );
+}
+
+function Hero({ version }: { version: string }) {
+  return (
+    <section id="inicio" className="relative isolate overflow-hidden pb-20 pt-28 sm:pt-36">
+      <div className="absolute inset-0 -z-10">
+        <img src="./art/hero-stage.webp" alt="" className="h-full w-full object-cover object-right opacity-80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-ob via-ob/75 to-ob/10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ob via-transparent to-ob/60" />
+        <div className="gk-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
+        <div className="absolute -left-40 top-20 h-[500px] w-[500px] rounded-full bg-neon/20 blur-[140px]" />
+        <div className="absolute right-0 top-40 h-[380px] w-[380px] rounded-full bg-cyan/10 blur-[140px]" />
+      </div>
+
+      <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.1fr_1fr]">
+        <div>
+          <div className="inline-flex items-center gap-2 rounded-full border border-ob-line bg-ob-panel/80 px-3 py-1.5 text-xs font-semibold text-ink-soft backdrop-blur">
+            <span className="h-1.5 w-1.5 rounded-full bg-cyan shadow-[0_0_8px_#00e5ff]" />
+            Versión {version} · Hecha en Perú 🇵🇪
+          </div>
+          <h1 className="mt-6 font-display text-[2.6rem] font-bold leading-[1.02] tracking-[-0.03em] text-ink sm:text-6xl xl:text-7xl">
+            Tu TikTok LIVE
+            <br />
+            <span className="bg-gradient-to-r from-neon-hi via-[#c58bff] to-cyan bg-clip-text text-transparent">interactivo</span>,
+            <br />
+            sin saturar tu laptop.
+          </h1>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
+            Conecta cada regalo con Roblox, Minecraft y GTA. Suma overlays 9:16, voces al instante, alertas y música pedida por el chat. Todo en
+            <strong className="text-ink"> una sola app</strong>.
+          </p>
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+            <DownloadButton big />
             <a
-              href={DOWNLOAD_URL}
-              className="flex items-center gap-2 rounded-lg bg-[#8B5CF6] px-4 py-2 text-xs font-extrabold text-white shadow-[0_0_24px_rgba(139,92,246,0.45)] hover:bg-[#7C3AED] active:scale-95 transition-all"
+              href="#app"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-ob-line bg-ob-panel/70 px-7 py-4 font-display text-base font-bold text-ink backdrop-blur transition hover:border-cyan/60"
             >
-              <Download className="h-4 w-4" />
-              <span>Descargar</span>
+              <Play className="h-4 w-4 text-cyan" /> Ver la app por dentro
             </a>
           </div>
-        </div>
-      </header>
-
-      {/* ================= 2. HERO ================= */}
-      <section className="relative overflow-hidden pt-14 pb-20 lg:pt-20 lg:pb-28">
-        <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
-          <img src="./assets/hero-banner-bg.png" alt="" className="h-full w-full object-cover opacity-20" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#09080F]/70 via-[#09080F]/90 to-[#09080F]" />
-          <div className="absolute -top-24 right-[-10%] h-[520px] w-[520px] rounded-full bg-[#8B5CF6]/25 blur-[140px]" />
-          <div className="absolute bottom-0 left-[-8%] h-[380px] w-[380px] rounded-full bg-[#F472B6]/10 blur-[140px]" />
+          <p className="mt-4 font-mono text-xs text-ink-soft">Windows 10 y 11 · Cuenta gratis · Sin tarjeta</p>
         </div>
 
-        <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr]">
+        <LiveSignal />
+      </div>
+
+      <div className="mx-auto mt-20 grid max-w-5xl grid-cols-2 gap-px overflow-hidden rounded-xl border border-ob-line bg-ob-line px-0 sm:grid-cols-4">
+        {[
+          ['< 1 s', 'para que hable una voz de personaje'],
+          ['63', 'efectos de Minecraft listos'],
+          ['1 app', 'en lugar de 3 o 4 abiertas'],
+          ['9:16', 'tu pantalla vertical en un enlace'],
+        ].map(([n, t]) => (
+          <div key={n} className="bg-ob-panel/95 px-5 py-6 text-center">
+            <p className="gk-text-glow font-display text-3xl font-bold text-ink sm:text-4xl">{n}</p>
+            <p className="mt-1.5 text-xs leading-snug text-ink-soft sm:text-sm">{t}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Features() {
+  const bg: Record<string, string> = {
+    games: './assets/banner-roblox-duel-pro.webp',
+    layers: './assets/banner-tops-pro.webp',
+    music: './assets/banner-sounds-pro.webp',
+  };
+  return (
+    <section id="funciones" className="relative py-24 sm:py-32">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <SectionTitle
+          eyebrow="Todo en un solo lugar"
+          title={
+            <>
+              Lo que antes eran <span className="text-neon-hi">cuatro apps</span>
+            </>
+          }
+          text="Juegos, overlays, voces, alertas y música conectados a tu directo. Configuras una vez y sales en vivo."
+        />
+        <div className="mt-16 grid gap-4 md:grid-cols-6">
+          {FEATURES.map((f, i) => {
+            const Icon = FEATURE_ICONS[f.icon as keyof typeof FEATURE_ICONS];
+            const wide = i === 0 || i === 2 || i === 4;
+            const span = i === 0 ? 'md:col-span-4' : i === 1 ? 'md:col-span-2' : i === 2 ? 'md:col-span-3' : i === 3 ? 'md:col-span-3' : i === 4 ? 'md:col-span-4' : 'md:col-span-2';
+            return (
+              <article
+                key={f.title}
+                className={`gk-reveal group relative overflow-hidden rounded-xl border border-ob-line bg-ob-panel p-7 transition hover:border-neon/50 ${span}`}
+                style={{ transitionDelay: `${i * 60}ms` }}
+              >
+                {wide && bg[f.icon] && (
+                  <>
+                    <img src={bg[f.icon]} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50 transition duration-700 group-hover:scale-105 group-hover:opacity-70" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-ob-panel via-ob-panel/85 to-transparent" />
+                  </>
+                )}
+                {f.icon === 'layers' && (
+                  <img
+                    src="./shots/ov-taptaps.webp"
+                    alt="Overlay de tap taps"
+                    className="absolute -right-6 top-5 hidden w-52 rotate-[-4deg] drop-shadow-[0_10px_30px_rgba(255,46,170,0.45)] transition duration-500 group-hover:rotate-0 sm:block"
+                  />
+                )}
+                <div className="relative max-w-md">
+                  <span className="grid h-11 w-11 place-items-center rounded-lg border border-neon/40 bg-neon/15 text-neon-hi shadow-[0_0_24px_-6px_rgba(157,78,221,0.9)]">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-5 font-display text-xl font-bold text-ink">{f.title}</h3>
+                  <p className="mt-2 leading-relaxed text-ink-soft">{f.text}</p>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <div className="gk-reveal mt-4 flex flex-col items-start gap-4 rounded-xl border border-dashed border-cyan/40 bg-cyan/[0.04] p-6 sm:flex-row sm:items-center">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-cyan/40 text-cyan">
+            <Cloud className="h-5 w-5" />
+          </span>
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-[#C4B5FD]">
-              <span className="h-2 w-2 rounded-full bg-[#34D399] animate-pulse" />
-              Versión 2.9.3 · Motor Rust en tiempo real · OBS y TikTok Studio
-            </div>
-
-            <h1 className="mt-6 text-[2.5rem] font-black leading-[1.05] tracking-tight text-white sm:text-6xl xl:text-7xl">
-              Tu directo de TikTok, convertido en{' '}
-              <span className="text-[#A78BFA]">espectáculo interactivo</span>
-            </h1>
-
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-[#B8B2C8] sm:text-lg">
-              Duelos de <strong className="text-white">Roblox Obby GvG</strong>, eventos en <strong className="text-white">Minecraft PaperMC 1.20.1</strong>, alertas con <strong className="text-white">Croma Key GPU</strong>, +60 sonidos meme y <strong className="text-white">Voz TTS</strong> sin latencia. Todo en una sola app para Windows.
+            <p className="font-display font-bold text-ink">
+              Próximamente: tus datos en la nube <span className="ml-2 rounded bg-cyan/15 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-cyan">en pruebas</span>
             </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a
-                href={DOWNLOAD_URL}
-                className="flex items-center gap-2.5 rounded-xl bg-[#8B5CF6] px-7 py-4 text-sm font-extrabold text-white shadow-[0_0_40px_rgba(139,92,246,0.55)] hover:bg-[#7C3AED] active:scale-95 transition-all"
-              >
-                <Download className="h-5 w-5" />
-                Descargar para Windows (64-bit)
-              </a>
-              <a
-                href="#pricing"
-                className="flex items-center gap-2 rounded-xl border border-white/15 px-6 py-4 text-sm font-bold text-white hover:bg-white/5 transition-colors"
-              >
-                <Crown className="h-5 w-5 text-[#FBBF24]" />
-                Ver planes desde $0
-              </a>
-            </div>
-
-            <ul className="mt-8 grid max-w-xl grid-cols-1 gap-x-6 gap-y-2.5 text-[13px] text-[#B8B2C8] sm:grid-cols-2">
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-[#34D399]" /> 1h / 2h diarias gratis, sin tarjeta</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-[#34D399]" /> Solo pedimos tu @nick de TikTok</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-[#34D399]" /> Actualizaciones silenciosas en 2 s</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-[#34D399]" /> Windows 10 y 11 · 85 MB</li>
-            </ul>
-          </div>
-
-          {/* Logo flotante + panel en vivo */}
-          <div className="relative">
-            <img
-              src="./galactk-logo.png"
-              alt="Logo de Galactik Live"
-              width={120}
-              height={120}
-              className="gk-float absolute -top-10 -right-2 z-20 h-24 w-24 object-contain drop-shadow-[0_0_30px_rgba(139,92,246,0.9)] sm:-right-6 sm:h-28 sm:w-28"
-            />
-            <div className="rounded-2xl border border-[#8B5CF6]/35 bg-[#14111D]/95 p-4 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9),0_0_60px_rgba(139,92,246,0.25)] sm:p-5">
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
-                <span className="flex items-center gap-2 font-mono text-xs font-bold text-white">
-                  <span className="flex gap-1.5" aria-hidden="true">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#F43F5E]" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#FBBF24]" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#34D399]" />
-                  </span>
-                  <Laptop className="ml-1 h-4 w-4 text-[#C4B5FD]" /> Panel en vivo
-                </span>
-                <span className="flex items-center gap-1.5 rounded-full border border-[#34D399]/40 bg-[#34D399]/10 px-2.5 py-1 font-mono text-[11px] font-bold text-[#34D399]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#34D399] animate-ping" /> OBS :4000
-                </span>
-              </div>
-
-              <div className="rounded-xl border border-[#8B5CF6]/25 bg-[#09080F] p-4">
-                <div className="mb-3 flex items-center justify-between gap-2 text-[11px] font-black uppercase tracking-wide">
-                  <span className="text-[#F472B6]">🌹 Rosas · 2,450</span>
-                  <span className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#14111D] px-2.5 py-1 font-mono text-white">
-                    <Trophy className="h-3.5 w-3.5 text-[#FBBF24]" /> WINS {simWins}
-                  </span>
-                  <span className="text-[#818CF8]">GGs · 3,120 ⚡</span>
-                </div>
-                <div className="h-5 w-full overflow-hidden rounded-full border border-[#8B5CF6]/30 bg-[#1A1429] p-0.5">
-                  <div className="h-full w-[56%] rounded-full bg-gradient-to-r from-[#F472B6] via-[#8B5CF6] to-[#818CF8] shadow-[0_0_20px_rgba(139,92,246,0.7)]" />
-                </div>
-
-                <p className="mt-4 text-[11px] text-[#8E87A0]">Toca un regalo para simular la donación:</p>
-                <div className="mt-2 grid grid-cols-2 gap-2.5">
-                  <button type="button" onClick={() => setSimWins(Math.max(0, simWins - 15))} className="flex items-center gap-3 rounded-xl border border-[#F472B6]/35 bg-[#14111D] p-2.5 text-left hover:border-[#F472B6] transition-colors">
-                    <img src="./gifts/leon-the-kitten-4888-coins.webp" alt="" className="h-10 w-10 object-contain" />
-                    <span><span className="block text-xs font-bold text-white">Gatito León</span><span className="font-mono text-[11px] font-black text-[#F472B6]">-15 WINs</span></span>
-                  </button>
-                  <button type="button" onClick={() => setSimWins(simWins + 15)} className="flex items-center gap-3 rounded-xl border border-[#818CF8]/35 bg-[#14111D] p-2.5 text-left hover:border-[#34D399] transition-colors">
-                    <img src="./gifts/flying-jets-5000-coins.webp" alt="" className="h-10 w-10 object-contain" />
-                    <span><span className="block text-xs font-bold text-white">Jets 5000</span><span className="font-mono text-[11px] font-black text-[#34D399]">+15 WINs</span></span>
-                  </button>
-                  <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#14111D] p-2.5">
-                    <img src="./gifts/rose-1-coins.webp" alt="" className="h-10 w-10 object-contain" />
-                    <span><span className="block text-xs font-bold text-white">Rosa TikTok</span><span className="font-mono text-[11px] font-black text-[#F472B6]">+10 pts</span></span>
-                  </div>
-                  <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#14111D] p-2.5">
-                    <img src="./gifts/gg-1-coins.webp" alt="" className="h-10 w-10 object-contain" />
-                    <span><span className="block text-xs font-bold text-white">GG Gamer</span><span className="font-mono text-[11px] font-black text-[#818CF8]">+10 pts</span></span>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <p className="mt-1 text-sm text-ink-soft">Tus tops, perfiles y configuración iguales en todas tus PCs, para no empezar de cero nunca.</p>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
+  );
+}
 
-      {/* ================= 3. STATS ================= */}
-      <section className="border-y border-white/[0.07] bg-[#0D0B14]">
-        <dl className="mx-auto grid max-w-7xl grid-cols-2 divide-white/[0.07] md:grid-cols-4 md:divide-x">
-          {[
-            ['0 ms', 'Latencia Webcast y RCON', '#34D399'],
-            ['+1,770', 'Regalos de TikTok mapeados', '#C4B5FD'],
-            ['60 FPS', 'Aceleración GPU en OBS', '#FBBF24'],
-            ['2 s', 'Actualización in-place', '#818CF8'],
-          ].map(([v, l, c]) => (
-            <div key={l} className="px-6 py-7 text-center md:text-left">
-              <dt className="font-mono text-3xl font-black md:text-4xl" style={{ color: c }}>{v}</dt>
-              <dd className="mt-1 text-xs font-semibold text-[#B8B2C8]">{l}</dd>
+function Showcase() {
+  const [active, setActive] = useState(0);
+  const shot = SHOTS[active];
+  return (
+    <section id="app" className="relative isolate overflow-hidden py-24 sm:py-32">
+      <div className="absolute inset-x-0 top-1/3 -z-10 mx-auto h-[600px] max-w-5xl rounded-full bg-neon/15 blur-[160px]" />
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <SectionTitle eyebrow="La app por dentro" title="Así se ve de verdad" text="Capturas reales de la app, sin maquillaje. Toca cada pestaña." />
+
+        <div className="gk-reveal mt-12 flex flex-wrap justify-center gap-2">
+          {SHOTS.map((s, i) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => setActive(i)}
+              className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                i === active ? 'border-neon bg-neon text-white shadow-[0_0_24px_-4px_rgba(157,78,221,0.9)]' : 'border-ob-line bg-ob-panel text-ink-soft hover:text-ink'
+              }`}
+            >
+              {s.tab}
+            </button>
+          ))}
+        </div>
+
+        <div className="gk-reveal mx-auto mt-10 max-w-6xl">
+          <div className="gk-corner overflow-hidden rounded-xl border border-ob-line bg-ob-panel shadow-[0_40px_120px_-30px_rgba(157,78,221,0.55)]">
+            <div className="flex items-center gap-2 border-b border-ob-line bg-ob-raised/80 px-4 py-3">
+              <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
+              <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
+              <span className="h-3 w-3 rounded-full bg-[#28c840]" />
+              <span className="ml-3 font-mono text-xs text-ink-soft">Galactik App — {shot.tab}</span>
+            </div>
+            <div className="relative aspect-[1100/829] w-full bg-ob">
+              {SHOTS.map((s, i) => (
+                <img
+                  key={s.id}
+                  src={s.img}
+                  alt={`Pantalla de ${s.tab} en Galactik App`}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-500 ${i === active ? 'opacity-100' : 'opacity-0'}`}
+                />
+              ))}
+            </div>
+          </div>
+          <div className="mt-6 text-center">
+            <h3 className="font-display text-2xl font-bold text-ink">{shot.title}</h3>
+            <p className="mx-auto mt-2 max-w-xl text-ink-soft">{shot.text}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Games() {
+  const games = [
+    { name: 'Roblox GvG', img: './assets/banner-roblox-duel-pro.webp', text: 'Duelo de regalos con marcador, tap taps y sonidos. Modos Roblox, Fútbol, Free Fire y Duelo.', tag: 'Gift vs Gift' },
+    { name: 'Minecraft', img: './art/game-minecraft.webp', text: 'Mod propio, servidor con un clic, kit inicial y 63 efectos: rayos, jefes, tótems y más.', tag: 'Mod propio' },
+    { name: 'GTA', img: './art/game-gta.webp', text: 'Tarjetas por regalo en cuatro diseños para OBS o TikTok LIVE Studio. Importa tus presets.', tag: 'Tarjetas' },
+  ];
+  return (
+    <section className="py-24 sm:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <SectionTitle eyebrow="Juegos interactivos" title="Tu audiencia juega contigo" text="Cada regalo cambia lo que pasa en tu juego. Ellos se emocionan, tú creces." />
+        <div className="mt-14 grid gap-5 md:grid-cols-3">
+          {games.map((g, i) => (
+            <article
+              key={g.name}
+              className="gk-reveal group relative flex min-h-[360px] flex-col justify-end overflow-hidden rounded-xl border border-ob-line p-7"
+              style={{ transitionDelay: `${i * 90}ms` }}
+            >
+              <img src={g.img} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110" />
+              <div className="absolute inset-0 bg-gradient-to-t from-ob via-ob/55 to-transparent" />
+              <div className="relative">
+                <span className="rounded border border-cyan/40 bg-ob/70 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-cyan">{g.tag}</span>
+                <h3 className="mt-4 font-display text-3xl font-bold text-ink">{g.name}</h3>
+                <p className="mt-2 leading-relaxed text-ink-soft">{g.text}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Story() {
+  return (
+    <section id="historia" className="relative isolate overflow-hidden py-24 sm:py-32">
+      <div className="gk-grid absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,transparent,black,transparent)]" />
+      <div className="mx-auto grid max-w-7xl gap-16 px-5 sm:px-8 lg:grid-cols-[1fr_1.1fr]">
+        <div className="gk-reveal lg:sticky lg:top-28 lg:self-start">
+          <Eyebrow>Cómo nació</Eyebrow>
+          <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl">
+            Empezó con un contador de <span className="text-live">100 muertes</span>.
+          </h2>
+          <div className="mt-8 space-y-4 text-lg leading-relaxed text-ink-soft">
+            <p>
+              Hace unos meses empecé a hacer directos interactivos de Minecraft mientras estudio Ingeniería de Sistemas aquí en Perú. Tenía que abrir tres o cuatro programas a la vez y mi laptop apenas aguantaba.
+            </p>
+            <p>
+              Un día programé un contador que leía los registros del juego: al llegar a 100 muertes saltaba <span className="font-mono font-bold text-live">FINISH</span> y me tocaban 300 sentadillas. El chat preguntó de dónde lo saqué. Les dije que lo creé yo. Ahí nació esta app.
+            </p>
+            <p>Hoy sigo entrando a llamadas con streamers nuevos para dejarles todo listo.</p>
+          </div>
+          <figure className="relative mt-10 overflow-hidden rounded-xl border border-neon/40 p-6 pt-56 sm:pt-64">
+            <img src="./art/story.webp" alt="" className="absolute inset-0 -z-0 h-full w-full object-cover object-[50%_30%]" />
+            <div className="absolute inset-0 bg-gradient-to-t from-ob via-ob/85 to-transparent" />
+            <div className="relative">
+            <blockquote className="font-display text-xl font-semibold leading-snug text-ink">
+              «Nació para salvar mi laptop en pleno directo. Hoy la construyo junto a cada streamer que la prueba.»
+            </blockquote>
+            <figcaption className="mt-4 flex items-center gap-3">
+              <img src="./galactk-logo.png" alt="" className="h-10 w-10" />
+              <div>
+                <p className="font-bold text-ink">GZ7</p>
+                <p className="text-sm text-ink-soft">Creador y desarrollador</p>
+              </div>
+            </figcaption>
+            </div>
+          </figure>
+        </div>
+
+        <ol className="relative space-y-5 border-l border-ob-line pl-8">
+          {TIMELINE.map((t, i) => (
+            <li key={t.title} className="gk-reveal relative" style={{ transitionDelay: `${i * 70}ms` }}>
+              <span
+                className={`absolute -left-[41px] top-6 grid h-4 w-4 place-items-center rounded-full border-2 ${
+                  i === TIMELINE.length - 1 ? 'border-cyan bg-cyan shadow-[0_0_14px_#00e5ff]' : 'border-neon bg-ob'
+                }`}
+              />
+              <div className="rounded-xl border border-ob-line bg-ob-panel p-6 transition hover:border-neon/50">
+                <span className="font-mono text-xs font-bold uppercase tracking-widest text-cyan">{t.tag}</span>
+                <h3 className="mt-2 font-display text-xl font-bold text-ink">{t.title}</h3>
+                <p className="mt-2 leading-relaxed text-ink-soft">{t.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function HowItWorks() {
+  return (
+    <section className="py-24 sm:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <SectionTitle eyebrow="En 3 pasos" title="De cero a en vivo en minutos" />
+        <div className="mt-14 grid gap-5 md:grid-cols-3">
+          {STEPS.map((s, i) => (
+            <div key={s.n} className="gk-reveal relative rounded-xl border border-ob-line bg-ob-panel p-7" style={{ transitionDelay: `${i * 90}ms` }}>
+              <p className="font-mono text-5xl font-bold text-neon/40">{s.n}</p>
+              <h3 className="mt-4 font-display text-xl font-bold text-ink">{s.title}</h3>
+              <p className="mt-2 leading-relaxed text-ink-soft">{s.text}</p>
+              {i < STEPS.length - 1 && <ArrowRight className="absolute -right-4 top-1/2 z-10 hidden h-7 w-7 -translate-y-1/2 rounded-full border border-ob-line bg-ob p-1.5 text-cyan md:block" />}
             </div>
           ))}
-        </dl>
-      </section>
-
-      {/* ================= 4. SHOWCASE DE MÓDULOS CON GRÁFICOS OFICIALES ================= */}
-      <section id="features" className="py-20 md:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="font-mono text-xs font-black uppercase tracking-widest text-[#A78BFA]">
-              Módulos Profesionales
-            </span>
-            <h2 className="mt-2 font-extrabold text-3xl sm:text-5xl text-white">
-              Todo el poder para tu transmisión en un solo panel
-            </h2>
-            <p className="mt-4 text-sm sm:text-base text-[#B8B2C8]">
-              Sin suscripciones web dispersas ni software lento. Galactik Live corre nativo en Windows y levanta tus overlays locales en milisegundos.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Card 1: Roblox Obby GvG con Banner Oficial */}
-            <div id="roblox" className="group rounded-3xl border border-[#8B5CF6]/35 bg-[#14111D] overflow-hidden shadow-2xl hover:border-[#8B5CF6] transition-all flex flex-col justify-between">
-              <div>
-                <div className="relative h-44 w-full overflow-hidden bg-[#09080F]">
-                  <img
-                    src="./assets/banner-roblox-duel-pro.png"
-                    alt="Roblox GvG Banner"
-                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).src = './assets/card-roblox-bg.png';
-                    }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#14111D] via-transparent to-transparent" />
-                  <span className="absolute top-3 right-3 rounded-full bg-[#8B5CF6] px-2.5 py-0.5 font-mono text-[10px] font-black uppercase text-white shadow-lg">
-                    ★ MÁS POPULAR
-                  </span>
-                </div>
-                <div className="p-6">
-                  <h3 className="font-extrabold text-xl text-white">Roblox Obby GvG (Gift vs Gift)</h3>
-                  <p className="mt-2 text-xs text-[#B8B2C8] leading-relaxed">
-                    Duelo interactivo en vivo: barra central Rosa vs GG, 2 columnas arrastrables con regalos asignados, contador de victorias (WINs), meta de likes y 8 modos de overlay listos para OBS (720x1080).
-                  </p>
-                  <ul className="mt-4 flex flex-col gap-1.5 text-xs text-[#D4D4D8]">
-                    <li className="flex items-center gap-2">• <strong className="text-white">18+ Regalos interactivos</strong> en pantalla</li>
-                    <li className="flex items-center gap-2">• Efectos de sonido meme automáticos</li>
-                    <li className="flex items-center gap-2">• Reordenamiento drag & drop instantáneo</li>
-                  </ul>
-                </div>
-              </div>
-              <div className="p-6 pt-0">
-                <a
-                  href="#pricing"
-                  className="flex items-center justify-between rounded-xl border border-[#8B5CF6]/30 bg-[#8B5CF6]/10 px-4 py-2.5 text-xs font-bold text-[#C4B5FD] hover:bg-[#8B5CF6]/20 transition-colors"
-                >
-                  <span>Incluido en todos los planes</span>
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-              </div>
-            </div>
-
-            {/* Card 2: Minecraft Studio 1.20.1 con Banner Oficial */}
-            <div id="minecraft" className="group rounded-3xl border border-[#34D399]/35 bg-[#14111D] overflow-hidden shadow-2xl hover:border-[#34D399] transition-all flex flex-col justify-between">
-              <div>
-                <div className="relative h-44 w-full overflow-hidden bg-[#09080F]">
-                  <img
-                    src="./assets/minecraft-banner-steve.png"
-                    alt="Minecraft Banner"
-                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).src = './assets/card-minecraft-bg.png';
-                    }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#14111D] via-transparent to-transparent" />
-                  <span className="absolute top-3 right-3 rounded-full bg-[#34D399] px-2.5 py-0.5 font-mono text-[10px] font-black uppercase text-black shadow-lg">
-                    PAPER 1.20.1
-                  </span>
-                </div>
-                <div className="p-6">
-                  <h3 className="font-extrabold text-xl text-white">Minecraft Studio & Plugin SurvivalGZ7</h3>
-                  <p className="mt-2 text-xs text-[#B8B2C8] leading-relaxed">
-                    Conexión nativa por socket RCON a PaperMC. Invocación de jefes cinematográficos por regalos (Warden, Titanes, Rayos, Hoyos), tótems de salvación y visión nocturna infinita en segundo plano.
-                  </p>
-                  <ul className="mt-4 flex flex-col gap-1.5 text-xs text-[#D4D4D8]">
-                    <li className="flex items-center gap-2">• Plugin oficial <strong className="text-white">SurvivalGZ7.jar</strong> integrado</li>
-                    <li className="flex items-center gap-2">• Hasta 30 reglas personalizables (PRO)</li>
-                    <li className="flex items-center gap-2">• Kit Inicial configurable en 1 clic (PLUS)</li>
-                  </ul>
-                </div>
-              </div>
-              <div className="p-6 pt-0">
-                <a
-                  href="#pricing"
-                  className="flex items-center justify-between rounded-xl border border-[#34D399]/30 bg-[#34D399]/10 px-4 py-2.5 text-xs font-bold text-[#34D399] hover:bg-[#34D399]/20 transition-colors"
-                >
-                  <span>Vanilla Free · Plugins en PLUS & PRO</span>
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-              </div>
-            </div>
-
-            {/* Card 3: Alertas con Croma Key GPU con Banner Oficial */}
-            <div id="alerts" className="group rounded-3xl border border-[#818CF8]/35 bg-[#14111D] overflow-hidden shadow-2xl hover:border-[#818CF8] transition-all flex flex-col justify-between">
-              <div>
-                <div className="relative h-44 w-full overflow-hidden bg-[#09080F]">
-                  <img
-                    src="./assets/banner-alerts-pro.png"
-                    alt="Alertas Croma Banner"
-                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#14111D] via-transparent to-transparent" />
-                  <span className="absolute top-3 right-3 rounded-full bg-[#818CF8] px-2.5 py-0.5 font-mono text-[10px] font-black uppercase text-white shadow-lg">
-                    CHROMA GPU
-                  </span>
-                </div>
-                <div className="p-6">
-                  <h3 className="font-extrabold text-xl text-white">Alertas con Croma Key GPU</h3>
-                  <p className="mt-2 text-xs text-[#B8B2C8] leading-relaxed">
-                    Elimina el fondo verde, azul, negro o morado de cualquier video en tiempo real sin sobrecargar el procesador. Compatible con videos propios .mp4 y .webm en formato 9:16 y 16:9.
-                  </p>
-                  <ul className="mt-4 flex flex-col gap-1.5 text-xs text-[#D4D4D8]">
-                    <li className="flex items-center gap-2">• Shaders WebGL acelerados por tarjeta de video</li>
-                    <li className="flex items-center gap-2">• Mensajes dinámicos: <code className="text-[#C4B5FD]">&#123;user&#125; envió &#123;gift&#125;</code></li>
-                    <li className="flex items-center gap-2">• Botonera de clips manuales para MVP y sustos</li>
-                  </ul>
-                </div>
-              </div>
-              <div className="p-6 pt-0">
-                <a
-                  href="#pricing"
-                  className="flex items-center justify-between rounded-xl border border-[#818CF8]/30 bg-[#818CF8]/10 px-4 py-2.5 text-xs font-bold text-[#818CF8] hover:bg-[#818CF8]/20 transition-colors"
-                >
-                  <span>Exclusivo Plan PRO ($15) / Pase 24h ($1)</span>
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-              </div>
-            </div>
-
-            {/* Card 4: Voz TTS Neural & Personajes */}
-            <div id="tts" className="group rounded-3xl border border-[#F472B6]/35 bg-[#14111D] overflow-hidden shadow-2xl hover:border-[#F472B6] transition-all flex flex-col justify-between">
-              <div>
-                <div className="p-6 pb-2">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F472B6]/20 text-[#F472B6] border border-[#F472B6]/40 mb-4">
-                    <Mic className="h-6 w-6" />
-                  </div>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-[#F472B6]">Cero Robótico</span>
-                  <h3 className="mt-1 font-extrabold text-xl text-white">Voz TTS Natural & Personajes</h3>
-                  <p className="mt-2 text-xs text-[#B8B2C8] leading-relaxed">
-                    Lector de chat con voz humana real en español. Incluye presets de personajes (<strong className="text-white">Anime/Kawaii, Ardilla/Stitch, Locutor Épico, Titán Grave</strong>), anunciador de regalos y filtro anti-insultos.
-                  </p>
-                  <ul className="mt-4 flex flex-col gap-1.5 text-xs text-[#D4D4D8]">
-                    <li className="flex items-center gap-2">• Permisos por Quiéreme, Suscriptores y Mods</li>
-                    <li className="flex items-center gap-2">• Prioridad automática en cola para donadores</li>
-                    <li className="flex items-center gap-2">• Filtro de palabras prohibidas estricto</li>
-                  </ul>
-                </div>
-              </div>
-              <div className="p-6 pt-0">
-                <a
-                  href="#pricing"
-                  className="flex items-center justify-between rounded-xl border border-[#F472B6]/30 bg-[#F472B6]/10 px-4 py-2.5 text-xs font-bold text-[#F472B6] hover:bg-[#F472B6]/20 transition-colors"
-                >
-                  <span>2 Voces Free · Personajes en PRO</span>
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-              </div>
-            </div>
-
-            {/* Card 5: Overlays & 5 Tops para OBS con Banner Oficial */}
-            <div className="group rounded-3xl border border-[#FBBF24]/35 bg-[#14111D] overflow-hidden shadow-2xl hover:border-[#FBBF24] transition-all flex flex-col justify-between">
-              <div>
-                <div className="relative h-44 w-full overflow-hidden bg-[#09080F]">
-                  <img
-                    src="./assets/banner-tops-pro.png"
-                    alt="Tops Overlays Banner"
-                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#14111D] via-transparent to-transparent" />
-                  <span className="absolute top-3 right-3 rounded-full bg-[#FBBF24] px-2.5 py-0.5 font-mono text-[10px] font-black uppercase text-black shadow-lg">
-                    5 OVERLAYS
-                  </span>
-                </div>
-                <div className="p-6">
-                  <h3 className="font-extrabold text-xl text-white">Overlays de Tops & Reloj Subathon</h3>
-                  <p className="mt-2 text-xs text-[#B8B2C8] leading-relaxed">
-                    Widgets dinámicos para motivar donaciones: Top Donadores con coronas, Duelo por la Corona, Top Tap Taps, Top 3 Regalos y el <strong className="text-white">Reloj Extensible</strong> que suma tiempo automáticamente cuando envían regalos.
-                  </p>
-                  <ul className="mt-4 flex flex-col gap-1.5 text-xs text-[#D4D4D8]">
-                    <li className="flex items-center gap-2">• Reloj Extensible para directos 24 horas</li>
-                    <li className="flex items-center gap-2">• Animaciones de corona para el Top 1</li>
-                    <li className="flex items-center gap-2">• Personalización de colores, fondos y estilos</li>
-                  </ul>
-                </div>
-              </div>
-              <div className="p-6 pt-0">
-                <a
-                  href="#pricing"
-                  className="flex items-center justify-between rounded-xl border border-[#FBBF24]/30 bg-[#FBBF24]/10 px-4 py-2.5 text-xs font-bold text-[#FBBF24] hover:bg-[#FBBF24]/20 transition-colors"
-                >
-                  <span>Reloj y Top 3 en PLUS y PRO</span>
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-              </div>
-            </div>
-
-            {/* Card 6: Botonera de Memes con Banner Oficial */}
-            <div className="group rounded-3xl border border-[#C4B5FD]/35 bg-[#14111D] overflow-hidden shadow-2xl hover:border-[#C4B5FD] transition-all flex flex-col justify-between">
-              <div>
-                <div className="relative h-44 w-full overflow-hidden bg-[#09080F]">
-                  <img
-                    src="./assets/banner-sounds-pro.png"
-                    alt="Sounds Memes Banner"
-                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#14111D] via-transparent to-transparent" />
-                  <span className="absolute top-3 right-3 rounded-full bg-[#C4B5FD] px-2.5 py-0.5 font-mono text-[10px] font-black uppercase text-black shadow-lg">
-                    60+ MEMES
-                  </span>
-                </div>
-                <div className="p-6">
-                  <h3 className="font-extrabold text-xl text-white">Botonera de Memes & Audios Propios</h3>
-                  <p className="mt-2 text-xs text-[#B8B2C8] leading-relaxed">
-                    Dispara sonidos virales con latencia cero (Taco Bell, Vine Boom, Wow Anime, Pedro Pedro, etc.) o sube tus propios audios (.mp3/.wav) para vincularlos a cualquier regalo o comando del chat.
-                  </p>
-                  <ul className="mt-4 flex flex-col gap-1.5 text-xs text-[#D4D4D8]">
-                    <li className="flex items-center gap-2">• Catálogo gratuito de memes 100% libre</li>
-                    <li className="flex items-center gap-2">• Subida de audios propios (PLUS y PRO)</li>
-                    <li className="flex items-center gap-2">• Control de volumen y mezclador maestro</li>
-                  </ul>
-                </div>
-              </div>
-              <div className="p-6 pt-0">
-                <a
-                  href="#pricing"
-                  className="flex items-center justify-between rounded-xl border border-[#C4B5FD]/30 bg-[#C4B5FD]/10 px-4 py-2.5 text-xs font-bold text-[#C4B5FD] hover:bg-[#C4B5FD]/20 transition-colors"
-                >
-                  <span>Subida de audios en PLUS ($9) y PRO ($15)</span>
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-              </div>
-            </div>
-          </div>
         </div>
-      </section>
+      </div>
+    </section>
+  );
+}
 
-      {/* ================= 5. SECCIÓN DE PLANES Y PRECIOS ================= */}
-      <section id="pricing" className="py-20 md:py-32 border-t border-white/10 bg-[#0D0B14]/90 relative">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-[#8B5CF6]/15 blur-[150px] pointer-events-none rounded-full" />
-
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <span className="font-mono text-xs font-black uppercase tracking-widest text-[#34D399]">
-              Tarifas Claras y Flexibles
-            </span>
-            <h2 className="mt-2 font-extrabold text-3xl sm:text-5xl text-white">
-              Elige el plan ideal para tu canal
-            </h2>
-            <p className="mt-4 text-sm sm:text-base text-[#B8B2C8]">
-              Comienza hoy sin poner tarjeta en el modo Invitado, o desbloquea todo el potencial de tu stream con nuestros planes mensuales y pases express.
-            </p>
-
-            {/* Selector de Moneda USD / PEN */}
-            <div className="mt-7 inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-[#14111D] p-1.5 shadow-xl">
-              <button
-                type="button"
-                onClick={() => setCurrency('USD')}
-                className={`rounded-xl px-5 py-2 text-xs font-black transition-all ${
-                  currency === 'USD'
-                    ? 'bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] text-white shadow-lg'
-                    : 'text-[#B8B2C8] hover:text-white'
-                }`}
-              >
-                Dólares (USD $)
-              </button>
-              <button
-                type="button"
-                onClick={() => setCurrency('PEN')}
-                className={`rounded-xl px-5 py-2 text-xs font-black transition-all ${
-                  currency === 'PEN'
-                    ? 'bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] text-white shadow-lg'
-                    : 'text-[#B8B2C8] hover:text-white'
-                }`}
-              >
-                Soles (PEN S/)
-              </button>
-            </div>
-          </div>
-
-          {/* Grid de 4 Planes Principales */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-            {/* 1. Invitado Demo */}
-            <div className="flex flex-col justify-between rounded-3xl border border-white/10 bg-[#14111D] p-6 shadow-xl">
-              <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#8E87A0]">Prueba Sin Registro</span>
-                <h3 className="font-extrabold text-xl text-white mt-1">Invitado</h3>
-                <div className="mt-4 flex items-baseline gap-1 font-mono">
-                  <span className="text-3xl font-black text-white">$0</span>
-                  <span className="text-xs text-[#8E87A0] font-sans">USD / gratis</span>
-                </div>
-                <p className="text-xs text-[#B8B2C8] mt-2">Descarga y prueba hoy mismo sin crearte cuenta.</p>
-
-                <ul className="mt-6 flex flex-col gap-2.5 text-xs text-[#D4D4D8]">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#34D399] shrink-0" />
-                    <span><strong className="text-white">1 hora / día</strong> de directo activo</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#34D399] shrink-0" />
-                    <span><strong className="text-white">6 eventos</strong> en Roblox GvG</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#34D399] shrink-0" />
-                    <span><strong className="text-white">6 reglas</strong> en Minecraft Vanilla</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#34D399] shrink-0" />
-                    <span>Catálogo de memes gratis</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#34D399] shrink-0" />
-                    <span>2 voces TTS estándar</span>
-                  </li>
-                </ul>
-              </div>
-
-              <a
-                href={DOWNLOAD_URL}
-                className="mt-8 block w-full rounded-2xl border border-white/15 bg-[#09080F] py-3 text-center text-xs font-black uppercase tracking-wider text-white hover:border-[#8B5CF6] hover:bg-[#8B5CF6]/15 transition-all"
-              >
-                Descargar y Probar
-              </a>
-            </div>
-
-            {/* 2. Free Registrado */}
-            <div className="flex flex-col justify-between rounded-3xl border border-[#34D399]/40 bg-[#14111D] p-6 shadow-xl relative">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#34D399] px-3.5 py-0.5 text-[10px] font-black uppercase text-black shadow-md">
-                Doble de tiempo
-              </div>
-
-              <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#34D399]">Solo con tu Correo</span>
-                <h3 className="font-extrabold text-xl text-white mt-1">FREE Registrado</h3>
-                <div className="mt-4 flex items-baseline gap-1 font-mono">
-                  <span className="text-3xl font-black text-white">$0</span>
-                  <span className="text-xs text-[#8E87A0] font-sans">USD / gratis</span>
-                </div>
-                <p className="text-xs text-[#B8B2C8] mt-2">Regístrate en Inicio y duplica tu tiempo diario automáticamente.</p>
-
-                <ul className="mt-6 flex flex-col gap-2.5 text-xs text-[#D4D4D8]">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#34D399] shrink-0" />
-                    <span><strong className="text-[#34D399]">2 horas / día</strong> de directo activo</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#34D399] shrink-0" />
-                    <span>Código de referidos <strong className="text-white">REF-XXXXXX</strong></span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#34D399] shrink-0" />
-                    <span>6 eventos Roblox GvG</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#34D399] shrink-0" />
-                    <span>6 reglas en Minecraft Vanilla</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#34D399] shrink-0" />
-                    <span>Widgets básicos para OBS</span>
-                  </li>
-                </ul>
-              </div>
-
-              <a
-                href={DOWNLOAD_URL}
-                className="mt-8 block w-full rounded-2xl bg-[#34D399]/15 border border-[#34D399]/40 py-3 text-center text-xs font-black uppercase tracking-wider text-[#34D399] hover:bg-[#34D399]/25 transition-all"
-              >
-                Crear Cuenta Gratis
-              </a>
-            </div>
-
-            {/* 3. Plan PLUS $9 */}
-            <div className="flex flex-col justify-between rounded-3xl border border-[#818CF8]/40 bg-[#14111D] p-6 shadow-xl">
-              <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#818CF8]">Streamer en Crecimiento</span>
-                <h3 className="font-extrabold text-xl text-white mt-1 flex items-center gap-1.5">
-                  <Zap className="h-5 w-5 text-[#818CF8]" /> Plan PLUS
-                </h3>
-                <div className="mt-4 flex items-baseline gap-1 font-mono">
-                  <span className="text-3xl font-black text-white">
-                    {currency === 'USD' ? '$9' : 'S/ 34'}
-                  </span>
-                  <span className="text-xs text-[#8E87A0] font-sans">
-                    {currency === 'USD' ? 'USD / mes' : 'PEN / mes'}
-                  </span>
-                </div>
-                <p className="text-xs text-[#C4B5FD] mt-2">Roblox GvG completo, sonidos propios y hasta 10h de directo.</p>
-
-                <ul className="mt-6 flex flex-col gap-2.5 text-xs text-[#D4D4D8]">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#818CF8] shrink-0" />
-                    <span><strong className="text-white">10 horas / día</strong> de directo continuo</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#818CF8] shrink-0" />
-                    <span><strong className="text-white">Roblox GvG ILIMITADO</strong> (18+ eventos)</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#818CF8] shrink-0" />
-                    <span><strong className="text-white">12 reglas MC + Kit Inicial</strong></span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#818CF8] shrink-0" />
-                    <span><strong className="text-white">Subir audios propios</strong> (.mp3/.wav)</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#818CF8] shrink-0" />
-                    <span>Widgets exclusivos (Reloj Subathon, Top 3)</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#818CF8] shrink-0" />
-                    <span>Sin marca de agua en overlays</span>
-                  </li>
-                </ul>
-              </div>
-
-              <a
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-8 block w-full rounded-2xl bg-[#818CF8] py-3 text-center text-xs font-black uppercase tracking-wider text-black hover:brightness-110 transition-all shadow-lg"
-              >
-                Elegir PLUS ({currency === 'USD' ? '$9 USD' : 'S/ 34 PEN'})
-              </a>
-            </div>
-
-            {/* 4. Plan PRO $15 - RECOMENDADO */}
-            <div className="flex flex-col justify-between rounded-3xl border-2 border-[#8B5CF6] bg-gradient-to-b from-[#1C142C] to-[#14111D] p-6 shadow-[0_0_35px_rgba(139,92,246,0.4)] relative">
-              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-[#FBBF24] to-[#F59E0B] px-3.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-black shadow-lg">
-                ★ RECOMENDADO
-              </div>
-
-              <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#FBBF24]">Suite Completa</span>
-                <h3 className="font-extrabold text-xl text-white mt-1 flex items-center gap-1.5">
-                  <Crown className="h-5 w-5 text-[#FBBF24]" /> Plan PRO
-                </h3>
-                <div className="mt-4 flex items-baseline gap-1 font-mono">
-                  <span className="text-3xl font-black text-white">
-                    {currency === 'USD' ? '$15' : 'S/ 56'}
-                  </span>
-                  <span className="text-xs text-[#8E87A0] font-sans">
-                    {currency === 'USD' ? 'USD / mes' : 'PEN / mes'}
-                  </span>
-                </div>
-                <p className="text-xs text-[#FBBF24] mt-2">Horas ilimitadas 24/7, Croma Key, Videos propios y Plugins.</p>
-
-                <ul className="mt-6 flex flex-col gap-2.5 text-xs text-white">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#34D399] shrink-0" />
-                    <span><strong className="text-[#34D399]">HORAS ILIMITADAS 24/7</strong> sin cortes</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#34D399] shrink-0" />
-                    <span><strong className="text-white">Croma Key GPU</strong> + Subir videos (.mp4/.webm)</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#34D399] shrink-0" />
-                    <span><strong className="text-white">Plugins Minecraft</strong> (SurvivalGZ7 + Jefes)</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#34D399] shrink-0" />
-                    <span>Hasta <strong className="text-white">30 reglas activas</strong> en Minecraft</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#34D399] shrink-0" />
-                    <span><strong className="text-white">Voces TTS Personajes</strong> (Anime, Stitch, etc.)</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#34D399] shrink-0" />
-                    <span><strong className="text-[#FBBF24]">Regala 5 Pases PRO 24h al mes</strong> a amigos</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#34D399] shrink-0" />
-                    <span>Soporte prioritario VIP por WhatsApp</span>
-                  </li>
-                </ul>
-              </div>
-
-              <a
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-8 block w-full rounded-2xl bg-gradient-to-r from-[#8B5CF6] via-[#7C3AED] to-[#6D28D9] py-3 text-center text-xs font-black uppercase tracking-wider text-white shadow-[0_0_20px_rgba(139,92,246,0.4)] hover:brightness-110 transition-all"
-              >
-                Activar Plan PRO ({currency === 'USD' ? '$15 USD' : 'S/ 56 PEN'})
-              </a>
-            </div>
-          </div>
-
-          {/* Tarjeta de Pases PRO Express */}
-          <div className="mt-8 rounded-3xl border border-[#FBBF24]/35 bg-[#14111D] p-6 shadow-xl max-w-4xl mx-auto">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <span className="rounded-full bg-[#FBBF24]/15 border border-[#FBBF24]/40 px-3 py-1 text-[10px] font-black uppercase text-[#FBBF24]">
-                  Pases PRO Express
+function Plans() {
+  return (
+    <section id="planes" className="relative isolate py-24 sm:py-32">
+      <div className="absolute inset-x-0 top-1/4 -z-10 mx-auto h-[500px] max-w-4xl rounded-full bg-neon/10 blur-[160px]" />
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <SectionTitle eyebrow="Planes" title="Empieza gratis, crece a tu ritmo" text="Precios en dólares. Sin contratos: cambias o cancelas cuando quieras." />
+        <div className="mt-14 grid gap-5 lg:grid-cols-3">
+          {PLANS.map((p, i) => (
+            <div
+              key={p.name}
+              className={`gk-reveal relative flex flex-col rounded-xl border p-8 ${
+                p.highlight ? 'gk-corner border-neon/70 bg-gradient-to-b from-neon/20 to-ob-panel shadow-[0_30px_90px_-30px_rgba(157,78,221,0.8)]' : 'border-ob-line bg-ob-panel'
+              }`}
+              style={{ transitionDelay: `${i * 90}ms` }}
+            >
+              {p.highlight && (
+                <span className="absolute -top-3 left-8 flex items-center gap-1 rounded-full bg-neon px-3 py-1 text-xs font-bold text-white">
+                  <Sparkles className="h-3 w-3" /> Más completo
                 </span>
-                <h3 className="text-xl font-extrabold text-white mt-2">
-                  ¿Solo vas a transmitir un fin de semana? Adquiere un Pase PRO
-                </h3>
-                <p className="text-xs text-[#B8B2C8] mt-1 max-w-xl">
-                  Accede a todas las funciones PRO (Croma Key, Plugins Minecraft, TTS de Personajes y horas ilimitadas) sin atarte a una mensualidad.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href={WHATSAPP_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-2xl border border-[#34D399]/40 bg-[#34D399]/15 px-5 py-3 text-xs font-black text-[#34D399] hover:bg-[#34D399]/25 transition-all text-center"
-                >
-                  ⚡ Pase 24h &bull; {currency === 'USD' ? '$1 USD' : 'S/ 3.80 PEN'}
-                </a>
-                <a
-                  href={WHATSAPP_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-2xl border border-[#FBBF24]/40 bg-[#FBBF24]/15 px-5 py-3 text-xs font-black text-[#FBBF24] hover:bg-[#FBBF24]/25 transition-all text-center"
-                >
-                  🔥 Pase 7 Días &bull; {currency === 'USD' ? '$5 USD' : 'S/ 19 PEN'}
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ================= 6. PROGRAMA DE REFERIDOS ================= */}
-      <section id="referrals" className="py-20 border-t border-white/10 bg-[#09080F]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="rounded-3xl border border-[#8B5CF6]/35 bg-gradient-to-r from-[#14111D] to-[#0D0B14] p-8 sm:p-12 shadow-2xl relative overflow-hidden">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#34D399]/40 bg-[#34D399]/15 px-3.5 py-1 text-xs font-bold text-[#34D399] mb-4">
-                <Users className="h-4 w-4" />
-                <span>Programa de Referidos Galactik</span>
-              </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
-                Gana días gratis recomendando la app a tus amigos streamers
-              </h2>
-              <p className="mt-4 text-sm text-[#B8B2C8] leading-relaxed">
-                Si cuentas con un plan mensual PLUS o PRO activo, comparte tu código personal <strong className="text-white">REF-XXXXXX</strong>. Cada amigo nuevo que active un plan mensual con tu código te otorga <strong className="text-[#34D399]">+2 días extra automáticos</strong> a tu fecha de corte (hasta 5 amigos por mes = <strong className="text-white">+10 días gratis al mes</strong>).
+              )}
+              <p className="font-mono text-sm font-bold tracking-[0.2em] text-cyan">{p.name}</p>
+              <p className="mt-4 font-display text-5xl font-bold text-ink">
+                {p.price}
+                <span className="text-lg font-medium text-ink-soft">{p.period}</span>
               </p>
+              <p className="mt-3 text-ink-soft">{p.pitch}</p>
+              <ul className="mt-7 flex-1 space-y-3">
+                {p.items.map((it) => (
+                  <li key={it} className="flex gap-3 text-sm text-ink">
+                    <Check className={`mt-0.5 h-4 w-4 shrink-0 ${p.highlight ? 'text-neon-hi' : 'text-cyan'}`} />
+                    {it}
+                  </li>
+                ))}
+              </ul>
+              <a
+                href={p.name === 'FREE' ? DOWNLOAD_URL : WHATSAPP_URL}
+                target={p.name === 'FREE' ? undefined : '_blank'}
+                rel="noreferrer"
+                className={`mt-8 inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 font-display font-bold transition ${
+                  p.highlight ? 'gk-btn-main text-white' : 'border border-ob-line text-ink hover:border-neon/60'
+                }`}
+              >
+                {p.name === 'FREE' ? 'Descargar gratis' : `Quiero ${p.name}`}
+              </a>
+            </div>
+          ))}
+        </div>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#09080F] px-4 py-2.5 font-mono text-xs text-[#C4B5FD]">
-                  <span>Ejemplo:</span>
-                  <strong className="text-white">REF-GZ7PRO</strong>
-                  <button
-                    type="button"
-                    onClick={handleCopyDemoRef}
-                    className="ml-2 text-[11px] text-[#34D399] hover:underline cursor-pointer"
-                  >
-                    {copiedCode ? '¡Copiado!' : 'Copiar'}
-                  </button>
-                </div>
-                <span className="text-xs text-[#8E87A0]">
-                  Tu código único se genera solo al registrarte en la app.
-                </span>
+        <div className="mt-5 grid gap-5 md:grid-cols-2">
+          {PASSES.map((p) => (
+            <div key={p.name} className="gk-reveal flex items-center justify-between gap-6 rounded-xl border border-ob-line bg-ob-panel px-7 py-5">
+              <div>
+                <p className="font-display font-bold text-ink">{p.name}</p>
+                <p className="mt-1 text-sm text-ink-soft">{p.text}</p>
               </div>
+              <p className="font-display text-3xl font-bold text-cyan">{p.price}</p>
             </div>
-          </div>
+          ))}
         </div>
-      </section>
+      </div>
+    </section>
+  );
+}
 
-      {/* ================= 7. PREGUNTAS FRECUENTES (FAQ) ================= */}
-      <section id="faq" className="py-20 md:py-28 border-t border-white/10 bg-[#0D0B14]">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6">
-          <div className="text-center mb-12">
-            <span className="font-mono text-xs font-black uppercase tracking-widest text-[#818CF8]">
-              Resolución de Dudas
-            </span>
-            <h2 className="mt-2 font-extrabold text-3xl sm:text-4xl text-white">Preguntas Frecuentes</h2>
-          </div>
-
-          <div className="flex flex-col gap-3">
-            {[
-              {
-                q: '¿Necesito ingresar la contraseña de mi cuenta de TikTok?',
-                a: 'No, bajo ninguna circunstancia. Galactik Live solo requiere tu @usuario público para escuchar los eventos de la sala en vivo mediante Webcast oficial. Tu cuenta está 100% protegida.'
-              },
-              {
-                q: '¿Cómo agrego los duelos y alertas a OBS Studio o TikTok Live Studio?',
-                a: 'Galactik Live levanta un servidor HTTP ultrarrápido en tu PC (http://127.0.0.1:4000). En OBS agregas una fuente de navegador con la URL del widget (por ejemplo roblox.html o alerta.html) y listo.'
-              },
-              {
-                q: '¿Cómo funcionan las actualizaciones automáticas?',
-                a: 'La aplicación actualiza silenciosamente en 2 segundos desde adentro. Nunca tienes que desinstalar ni reinstalar, y tu sesión, configuraciones y mundos se conservan intactos.'
-              },
-              {
-                q: '¿Necesito una computadora potente para usar Galactik Live?',
-                a: 'No. El núcleo del sistema fue construido en Rust con aceleración por hardware en GPU para los overlays. Consume menos del 2% de CPU en un procesador estándar.'
-              },
-              {
-                q: '¿Qué medios de pago aceptan?',
-                a: 'Aceptamos tarjetas de débito y crédito internacionales (Visa, Mastercard), PayPal, y billeteras digitales como Yape y Plin en Perú, además de Lemon Cash y Cripto.'
-              },
-              {
-                q: '¿Puedo regalar pases a mis amigos?',
-                a: 'Sí. Los usuarios con Plan PRO mensual real ($15 USD) tienen habilitada la función para regalar hasta 5 Pases PRO de 24 horas cada mes a sus amigos registrados.'
-              }
-            ].map((faq, index) => {
-              const isOpen = openFaq === index;
-              return (
-                <div key={faq.q} className="rounded-2xl border border-white/10 bg-[#14111D] overflow-hidden">
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(isOpen ? null : index)}
-                    className="flex w-full items-center justify-between p-4 sm:p-5 text-left text-sm font-bold text-white hover:text-[#C4B5FD] transition-colors cursor-pointer"
-                  >
-                    <span>{faq.q}</span>
-                    <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${isOpen ? 'rotate-180 text-[#8B5CF6]' : 'text-[#8E87A0]'}`} />
-                  </button>
-                  {isOpen && (
-                    <div className="px-4 pb-5 sm:px-5 text-xs text-[#B8B2C8] leading-relaxed border-t border-white/5 pt-3">
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+function Faq() {
+  return (
+    <section id="preguntas" className="py-24 sm:py-28">
+      <div className="mx-auto max-w-3xl px-5 sm:px-8">
+        <SectionTitle eyebrow="Preguntas" title="Lo que todos preguntan" />
+        <div className="mt-12 space-y-3">
+          {FAQS.map((f, i) => (
+            <details key={f.q} className="gk-reveal group rounded-xl border border-ob-line bg-ob-panel open:border-neon/50" open={i === 0}>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 font-display font-bold text-ink">
+                {f.q}
+                <ChevronDown className="h-5 w-5 shrink-0 text-ink-soft transition group-open:rotate-180 group-open:text-neon-hi" />
+              </summary>
+              <p className="px-6 pb-6 leading-relaxed text-ink-soft">{f.a}</p>
+            </details>
+          ))}
         </div>
-      </section>
+      </div>
+    </section>
+  );
+}
 
-      {/* ================= 8. FOOTER ================= */}
-      <footer className="border-t border-white/10 bg-[#09080F] py-12 text-xs text-[#8E87A0]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-3">
-            <img
-              src="./galactk-logo.png"
-              alt="Galactik Live Logo"
-              className="h-9 w-9 object-contain"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src = './favicon.png';
-              }}
-            />
-            <div>
-              <span className="font-bold text-white">Galactik Live &bull; Suite Interactiva</span>
-              <p className="text-[11px] text-[#8E87A0]">Desarrollado para la comunidad de creadores de TikTok Live.</p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-6 font-semibold">
-            <a href="#features" className="hover:text-white transition-colors">Funciones</a>
-            <a href="#pricing" className="hover:text-white transition-colors">Planes</a>
-            <a href={DOWNLOAD_URL} className="hover:text-white transition-colors">Descarga Directa</a>
-            <span className="text-[#818CF8] flex items-center gap-1 cursor-default">
-              <Disc3 className="h-3.5 w-3.5 text-[#5865F2]" /> Discord: {DISCORD_USER}
-            </span>
-            <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="text-[#34D399] hover:underline flex items-center gap-1">
-              <MessageSquare className="h-3.5 w-3.5" /> wa.me/@cybergz7
-            </a>
-          </div>
-
-          <div className="text-center md:text-right text-[11px]">
-            <p>&copy; {new Date().getFullYear()} Galactik Live. Todos los derechos reservados.</p>
-            <p className="mt-0.5 text-[#52525B]">TikTok, Roblox y Minecraft son marcas de sus respectivos titulares.</p>
-          </div>
+function FinalCta() {
+  return (
+    <section className="px-5 pb-24 sm:px-8">
+      <div className="gk-reveal gk-corner relative isolate mx-auto max-w-6xl overflow-hidden rounded-2xl border border-neon/40 px-6 py-16 text-center sm:px-12 sm:py-20">
+        <img src="./assets/banner-roblox-duel-pro.webp" alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-40" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-ob/70 via-ob/85 to-ob" />
+        <img src="./galactk-logo.png" alt="" className="mx-auto h-20 w-20 drop-shadow-[0_0_30px_rgba(157,78,221,0.9)]" />
+        <h2 className="mx-auto mt-6 max-w-3xl font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl">
+          Deja de abrir cuatro programas para un solo directo.
+        </h2>
+        <p className="mx-auto mt-5 max-w-xl text-lg text-ink-soft">Descárgala gratis, arma tu pantalla en minutos y haz que tu audiencia sea parte del juego.</p>
+        <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+          <DownloadButton big />
+          <a
+            href={WHATSAPP_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-ob-line bg-ob/70 px-7 py-4 font-display font-bold text-ink transition hover:border-cyan/60"
+          >
+            <MessageCircle className="h-5 w-5 text-cyan" /> Pedir ayuda
+          </a>
         </div>
-      </footer>
+      </div>
+    </section>
+  );
+}
+
+function Footer({ version }: { version: string }) {
+  return (
+    <footer className="border-t border-ob-line">
+      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-12 sm:px-8 md:flex-row md:items-start md:justify-between">
+        <div className="max-w-sm">
+          <div className="flex items-center gap-2.5">
+            <img src="./galactk-logo.png" alt="" className="h-8 w-8" />
+            <span className="font-display font-bold text-ink">Galactik App</span>
+            <span className="font-mono text-xs text-ink-soft">v{version}</span>
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-ink-soft">App de escritorio para Windows, hecha en Perú para creadores de TikTok LIVE.</p>
+        </div>
+        <div className="flex flex-col gap-2 text-sm text-ink-soft">
+          <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-ink">
+            <MessageCircle className="h-4 w-4" /> WhatsApp
+          </a>
+          <span className="flex items-center gap-2">
+            <Disc3 className="h-4 w-4" /> Discord: {DISCORD_USER}
+          </span>
+          <a href={DOWNLOAD_URL} className="flex items-center gap-2 hover:text-ink">
+            <Download className="h-4 w-4" /> Descargar
+          </a>
+        </div>
+      </div>
+      <div className="border-t border-ob-line">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs text-ink-soft sm:px-8 md:flex-row md:justify-between">
+          <p>
+            Hecho con <Heart className="inline h-3 w-3 text-live" /> por GZ7 · © {new Date().getFullYear()}
+          </p>
+          <p>Herramienta independiente, sin afiliación oficial con TikTok, Mojang, Roblox ni Rockstar Games.</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export default function App() {
+  const version = useVersion();
+  useReveal();
+  return (
+    <div className="min-h-screen bg-ob font-sans text-ink antialiased">
+      <Nav version={version} />
+      <main>
+        <Hero version={version} />
+        <Features />
+        <Showcase />
+        <Games />
+        <Story />
+        <HowItWorks />
+        <Plans />
+        <Faq />
+        <FinalCta />
+      </main>
+      <Footer version={version} />
     </div>
   );
 }
