@@ -41,6 +41,7 @@ export interface TutorialItem {
   shot: string
   video?: string
   captions?: string
+  poster?: string
   youtubeEmbed?: string
   steps: string[]
   tip: string
@@ -50,12 +51,13 @@ export const tutorials: TutorialItem[] = [
     id: 'inicio',
     category: 'Primeros pasos',
     title: 'Instalación y primer LIVE en Windows',
-    duration: '0:25 · Video + Guía',
+    duration: '0:53',
     level: 'Básico',
     summary: 'Instala Galactik App, vincula tu cuenta de TikTok sin contraseña y haz tu primera prueba.',
     shot: 'inicio',
-    video: './galactik.mp4',
-    captions: './galactik-es.vtt',
+    video: './tutorials/inicio.mp4',
+    captions: './tutorials/inicio-es.vtt',
+    poster: './tutorials/inicio-poster.jpg',
     steps: [
       'Descarga e instala Galactik.App_x64-setup.exe en Windows 10 o 11.',
       'Inicia sesión con tu correo registrado en Galactik App.',
@@ -68,10 +70,13 @@ export const tutorials: TutorialItem[] = [
     id: 'obs-overlays',
     category: 'OBS y Alertas',
     title: 'Conectar Overlays en OBS y TikTok LIVE Studio',
-    duration: '3 min',
+    duration: '0:53',
     level: 'Básico',
     summary: 'Agrega rankings, metas de tap taps y barras en vivo como Fuente de Navegador.',
-    shot: 'ov-taptaps',
+    shot: 'overlays-panel',
+    video: './tutorials/obs-overlays.mp4',
+    captions: './tutorials/obs-overlays-es.vtt',
+    poster: './tutorials/obs-overlays-poster.jpg',
     steps: [
       'Copia la URL local http://127.0.0.1:4000/... desde el módulo de Overlays.',
       'Agrega una Fuente de Navegador en OBS Studio o TikTok LIVE Studio.',
@@ -84,10 +89,13 @@ export const tutorials: TutorialItem[] = [
     id: 'alertas-croma',
     category: 'OBS y Alertas',
     title: 'Alertas con video y Croma Key GPU',
-    duration: '4 min',
+    duration: '0:50',
     level: 'Pro',
     summary: 'Reproduce clips personalizados con sonido y quita el fondo verde usando la GPU.',
     shot: 'alertas',
+    video: './tutorials/alertas-croma.mp4',
+    captions: './tutorials/alertas-croma-es.vtt',
+    poster: './tutorials/alertas-croma-poster.jpg',
     steps: [
       'Entra al módulo Alertas y crea una regla por regalo o mínimo de monedas.',
       'Carga tu clip .mp4 o .webm y ajusta el volumen y la duración.',
@@ -100,10 +108,13 @@ export const tutorials: TutorialItem[] = [
     id: 'minecraft-studio',
     category: 'Juegos',
     title: 'Minecraft Studio 1.20.1 (PaperMC)',
-    duration: '5 min',
+    duration: '0:51',
     level: 'Intermedio',
     summary: 'Crea o conecta tu servidor Paper 1.20.1 y dispara efectos o jefes por cada regalo.',
     shot: 'minecraft',
+    video: './tutorials/minecraft-studio.mp4',
+    captions: './tutorials/minecraft-studio-es.vtt',
+    poster: './tutorials/minecraft-studio-poster.jpg',
     steps: [
       'Abre Minecraft Studio y crea un servidor local Paper 1.20.1 o conecta un RCON existente.',
       'Elige una plantilla de acción o jefe y asígnala a cada regalo.',
@@ -116,10 +127,13 @@ export const tutorials: TutorialItem[] = [
     id: 'roblox-duel',
     category: 'Juegos',
     title: 'Roblox Gift vs Gift (Duelo de equipos)',
-    duration: '3 min',
+    duration: '0:47',
     level: 'Básico',
     summary: 'Divide al chat en dos bandos y convierte cada regalo en puntos hacia la victoria.',
     shot: 'roblox',
+    video: './tutorials/roblox-duel.mp4',
+    captions: './tutorials/roblox-duel-es.vtt',
+    poster: './tutorials/roblox-duel-poster.jpg',
     steps: [
       'Abre el panel Roblox y elige los regalos del Equipo A y del Equipo B.',
       'Define la meta de puntos o rondas necesarias para ganar el duelo.',
@@ -132,10 +146,13 @@ export const tutorials: TutorialItem[] = [
     id: 'celular-studio',
     category: 'Celular Studio',
     title: 'Celular Studio y Galactik Cam (Android)',
-    duration: '4 min',
+    duration: '0:52',
     level: 'Plan Pago',
     summary: 'Transmite pantalla de juego o cámara desde Android por Wi-Fi local, Hotspot o USB.',
-    shot: 'acciones',
+    shot: 'celular',
+    video: './tutorials/celular-studio.mp4',
+    captions: './tutorials/celular-studio-es.vtt',
+    poster: './tutorials/celular-studio-poster.jpg',
     steps: [
       'Inicia sesión en la sección Android (#celular) y descarga GalactikCam.apk v1.0.5 en tu teléfono.',
       'En Galactik App de PC abre Herramientas → Celular Studio y enciende el servidor local (puerto 4450).',

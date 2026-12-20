@@ -108,7 +108,7 @@ export function TutorialDetail({
             controls
             playsInline
             autoPlay
-            poster={media('./art/poster.jpg')}
+            poster={media(item.poster ?? './art/poster.jpg')}
             src={media(item.video)}
             aria-label={item.title}
           >

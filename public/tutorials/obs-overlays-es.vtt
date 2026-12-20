@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:00.250 --> 00:00:07.466
+En este tutorial verás cómo conectar tus overlays de Galactik en OBS Studio o TikTok LIVE Studio.
+
+00:00:07.616 --> 00:00:18.576
+Paso uno: abre el módulo de Overlays OBS y copia el enlace local que empieza con ciento veintisiete punto cero punto cero punto uno, puerto cuatro mil.
+
+00:00:18.726 --> 00:00:26.662
+Paso dos: en OBS o LIVE Studio, agrega una nueva Fuente de Navegador y pega la dirección que copiaste.
+
+00:00:26.812 --> 00:00:36.500
+Paso tres: ajusta el tamaño a setecientos veinte por mil ochenta para vertical, o mil novecientos veinte por mil ochenta para pantalla completa.
+
+00:00:36.650 --> 00:00:44.586
+Paso cuatro: activa la opción Actualizar el navegador cuando la escena se active para que los datos siempre estén al día.
+
+00:00:44.736 --> 00:00:52.322
+Recuerda mantener Galactik App abierta mientras transmites para recibir cada regalo y tap tap al instante.
