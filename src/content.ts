@@ -70,7 +70,7 @@ export const tutorials: TutorialItem[] = [
     id: 'obs-overlays',
     category: 'OBS y Alertas',
     title: 'Conectar Overlays en OBS y TikTok LIVE Studio',
-    duration: '0:53',
+    duration: '0:58',
     level: 'Básico',
     summary: 'Agrega rankings, metas de tap taps y barras en vivo como Fuente de Navegador.',
     shot: 'overlays-panel',
