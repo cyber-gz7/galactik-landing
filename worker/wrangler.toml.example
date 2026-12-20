@@ -1,0 +1,29 @@
+name = "galactik-apk-gate"
+main = "apk-download-worker.ts"
+compatibility_date = "2026-12-20"
+workers_dev = true
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+persist = true
+invocation_logs = true
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
+persist = true
+
+[vars]
+ALLOWED_ORIGINS = "https://cyber-gz7.github.io,http://localhost:5173"
+GITHUB_REPO = "cyber-gz7/galactik-apk"
+APK_OBJECT_KEY = "GalactikCam.apk"
+
+# Secretos (cargar con `wrangler secret put` o desde el Dashboard como `Secret`, NUNCA en texto plano ni en Git):
+#   SUPABASE_URL
+#   SUPABASE_ANON_KEY
+#   GITHUB_APK_TOKEN  (Fine-Grained PAT solo para cyber-gz7/galactik-apk con Contents: Read-only)

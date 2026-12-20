@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowDownToLine, ArrowRight, ArrowUpRight, Check, Gamepad2, Layers, Maximize2, Menu, MessageCircle, Mic2, Music2, Plus, Skull, Sparkles, X, Zap } from 'lucide-react'
 import { contact, download, faqs, games, nav, panels, plans, releases, steps, support } from './content'
 import { Download, Hero } from './Hero'
+import { AndroidPortal } from './AndroidPortal'
 
 function Logo(){
  return <a className="brand" href="#inicio"><img src={media('./galactk-logo.png')} width="48" height="48" alt=""/>Galactik<span>App</span></a>
@@ -153,7 +154,7 @@ function Origin(){
 }
 
 function App(){
- const [version,update]=useState('3.3.3')
+ const [version,update]=useState('3.3.6')
  const [view,display]=useState<OpenView|null>(null)
  useEffect(()=>{
   if(window.galactikAssets)return
@@ -173,6 +174,7 @@ function App(){
   <main>
    <Hero watch={()=>display({type:'video'})} version={version}/>
    <Features display={display}/>
+   <AndroidPortal/>
    <Start/>
    <Pricing/>
    <Origin/>
