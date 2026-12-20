@@ -1,9 +1,10 @@
 import { media } from './media'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowDownToLine, ArrowRight, ArrowUpRight, Check, Gamepad2, Layers, Maximize2, Menu, MessageCircle, Mic2, Music2, Plus, Skull, Sparkles, X, Zap } from 'lucide-react'
-import { contact, download, faqs, games, nav, panels, plans, releases, steps, support } from './content'
+import { contact, download, faqs, games, nav, panels, plans, releases, steps, support, type TutorialItem } from './content'
 import { Download, Hero } from './Hero'
 import { AndroidPortal } from './AndroidPortal'
+import { TutorialDetail, Tutorials } from './Tutorials'
 
 function Logo(){
  return <a className="brand" href="#inicio"><img src={media('./galactk-logo.png')} width="48" height="48" alt=""/>Galactik<span>App</span></a>
@@ -51,7 +52,7 @@ function Dialog({label,children,close}:{label:string,children:ReactNode,close:()
  </dialog>
 }
 
-type OpenView = {type:'video'} | {type:'game'|'panel',index:number}
+type OpenView = {type:'video'} | {type:'game'|'panel',index:number} | {type:'tutorial',item:TutorialItem}
 function MusicDemo(){
  const [requested,set]=useState(false)
  return <div className="screen music-preview">
@@ -174,6 +175,7 @@ function App(){
   <main>
    <Hero watch={()=>display({type:'video'})} version={version}/>
    <Features display={display}/>
+   <Tutorials open={item=>display({type:'tutorial',item})}/>
    <AndroidPortal/>
    <Start/>
    <Pricing/>
@@ -184,11 +186,12 @@ function App(){
    </section>
    <section className="final"><div className="wrap"><h2>Deja jugar <em>a tu chat.</em></h2><Download/></div></section>
   </main>
-  <footer className="wrap"><Logo/><a href={support} target="_blank" rel="noreferrer">WhatsApp</a><span>Discord · cj7_tutoriales</span><a href="#historia">Historia</a>
+  <footer className="wrap"><Logo/><a href="#tutoriales">Tutoriales</a><a href="#celular">Android</a><a href={support} target="_blank" rel="noreferrer">WhatsApp</a><span>Discord · cj7_tutoriales</span><a href="#historia">Historia</a>
    <small>© {new Date().getFullYear()} GZ7 · Herramienta independiente, sin afiliación oficial con TikTok, Mojang, Roblox ni Rockstar Games.</small>
   </footer>
-  {view&&<Dialog label={view.type==='video'?'Tráiler de Galactik':view.type==='game'?games[view.index].title:panels[view.index][1]} close={()=>display(null)}>
-    {view.type==='video'?<video controls playsInline autoPlay poster={media('./art/poster.jpg')} src={media('./galactik.mp4')} aria-label="Tráiler de Galactik App narrado en español"><track kind="captions" srcLang="es" label="Español" src={media('./galactik-es.vtt')}/></video>:view.type==='game'?
+  {view&&<Dialog label={view.type==='video'?'Tráiler de Galactik':view.type==='tutorial'?view.item.title:view.type==='game'?games[view.index].title:panels[view.index][1]} close={()=>display(null)}>
+    {view.type==='video'?<video controls playsInline autoPlay poster={media('./art/poster.jpg')} src={media('./galactik.mp4')} aria-label="Tráiler de Galactik App narrado en español"><track kind="captions" srcLang="es" label="Español" src={media('./galactik-es.vtt')}/></video>:view.type==='tutorial'?
+     <TutorialDetail item={view.item} close={()=>display(null)}/>:view.type==='game'?
      <GameDemo index={view.index}/>:
      <img src={media('./shots/'+panels[view.index][0]+'.webp')} alt={'Captura de '+panels[view.index][1]}/>}
   </Dialog>}

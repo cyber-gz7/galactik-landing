@@ -48,6 +48,8 @@
  .plan>strong{font-size:31px}
  .plan .button{font-size:14px;padding-inline:6px}
  .origin{padding:44px 30px;gap:2%}
+ .tutorials-grid{grid-template-columns:repeat(2,1fr);gap:16px}
+ .portal-grid{grid-template-columns:1fr;gap:16px}
 }
 @media(max-width:760px){
  .computer,.scroll{display:none!important}
@@ -129,6 +131,18 @@
  .dialog-inner article{padding:24px 17px}
  .dialog-inner article h3{font-size:20px}
  .close{width:34px;height:34px;top:6px;right:6px}
+ .tutorials-grid{grid-template-columns:1fr;gap:14px}
+ .tutorial-filters{margin:20px 0 22px;display:flex;flex-wrap:wrap;gap:8px}
+ .tutorial-filters button{grid-column:auto;padding:9px 13px;font-size:13px}
+ .tutorial-body{padding:17px 18px 18px}
+ .dialog-inner .tutorial-modal{padding:0}
+ .tutorial-detail-body{padding:18px 16px 20px}
+ .tutorial-detail-body h3{font-size:21px;padding-right:0}
+ .tutorial-steps li{grid-template-columns:30px 1fr;padding:11px 12px;font-size:13px}
+ .tutorial-cta{width:100%}
+ .portal-card{padding:21px 18px}
+ .portal-card-auth .button{width:100%}
+ .portal-logout{width:auto!important}
 }
 @media(max-width:365px){
  .callout{top:49%;transform-origin:left center;scale:.9}

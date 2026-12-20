@@ -12,7 +12,7 @@ En **Workers & Pages → `galactik-apk-gate` → Settings → Variables and Secr
 - `GITHUB_APK_TOKEN` — Fine-Grained PAT de GitHub limitado a `cyber-gz7/galactik-apk` con permiso **Contents: Read-only**.
 
 ## Variables de texto plano
-- `ALLOWED_ORIGINS`: `https://cyber-gz7.github.io,http://localhost:5173`
+- `ALLOWED_ORIGINS`: `https://galactik-landing.vercel.app,https://cyber-gz7.github.io,http://localhost:5173`
 - `GITHUB_REPO`: `cyber-gz7/galactik-apk`
 - `APK_OBJECT_KEY`: `GalactikCam.apk`
 
