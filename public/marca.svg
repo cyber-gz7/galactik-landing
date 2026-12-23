@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none">
+  <defs>
+    <linearGradient id="silver" x1="22" y1="9" x2="40" y2="70" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset=".46" stop-color="#E4EFFF"/>
+      <stop offset="1" stop-color="#91A8CB"/>
+    </linearGradient>
+    <linearGradient id="sapphire" x1="47" y1="9" x2="64" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#89B8FF"/>
+      <stop offset=".48" stop-color="#2F6BFF"/>
+      <stop offset="1" stop-color="#1A44B8"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#silver)" d="M12 10h35L36 23h-3v48L20 59V23H2z"/>
+  <path fill="#FFF" d="M12 10h35L34 15H8zM20 23h13L24 28v34l-4-3z" opacity=".63"/>
+  <path fill="#708AC0" d="M33 23v48l-5-10V28z" opacity=".46"/>
+  <path fill="url(#sapphire)" d="M52 10h7a19 19 0 0 1 0 38h-5V35h5a6 6 0 0 0 0-12H41zM38 33l13-9v35L38 71z"/>
+  <path fill="#B9DBFF" d="M52 10h7c7 0 13 4 16 9l-11-5H49zM38 33l13-9-8 13v29l-5 5z" opacity=".6"/>
+  <path fill="#113599" d="M54 48v-5l11-3 12-6c-2 8-9 14-18 14zM51 59 38 71l8-15 5-32z" opacity=".55"/>
+</svg>

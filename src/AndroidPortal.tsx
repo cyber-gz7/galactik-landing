@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowRight, Download, Lock, LogOut, ShieldCheck, Smartphone } from 'lucide-react'
+import { Download, LogOut } from 'lucide-react'
 
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.replace(/\/$/, '') ?? ''
 const SUPABASE_ANON = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ?? ''
@@ -69,7 +69,7 @@ export function AndroidPortal() {
         error?: string
       }
       if (!check.ok || !checkJson.allowed) {
-        setError(checkJson.error || 'Tu cuenta no tiene un plan de pago activo. Solicítalo a tu agencia.')
+        setError(checkJson.error || 'Tu cuenta no tiene un plan de pago activo.')
         return
       }
 
@@ -82,7 +82,7 @@ export function AndroidPortal() {
         version: checkJson.version
       })
       setPassword('')
-      setInfo('Acceso verificado. Listo para descargar Galactik Cam.')
+      setInfo('Acceso verificado. Ya puedes descargar TikPrimeCel.')
     } catch {
       setError('No se pudo conectar con el servicio de autenticación.')
     } finally {
@@ -108,114 +108,64 @@ export function AndroidPortal() {
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = 'GalactikCam.apk'
+      a.download = 'TikPrimeCel.apk'
       document.body.appendChild(a)
       a.click()
       a.remove()
       URL.revokeObjectURL(url)
-      setInfo('Descarga iniciada (GalactikCam.apk).')
+      setInfo('Descarga iniciada. Ábrela en tu Android para instalarla.')
     } catch {
-      setError('Error descargando GalactikCam.apk.')
+      setError('No se pudo descargar. Revisa tu internet e intenta otra vez.')
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <section id="celular" className="wrap block">
-      <div className="kicker">
-        <Smartphone /> Nuevo en v3.3.6 · Solo Plan Pago
-      </div>
-      <h2>
-        Galactik Cam <em>para Android.</em>
-      </h2>
-      <div className="portal-grid">
-        <article className="portal-card">
-          <div className="portal-kicker">
-            <ShieldCheck size={18} /> Capturadora anti-calor y cámara inalámbrica
-          </div>
-          <p className="portal-desc">
-            Transmite tu pantalla de juego (Free Fire, Call of Duty, etc.) o la cámara de tu teléfono directo a <strong>Galactik Live 3.3.6</strong> por Wi-Fi local, Hotspot o cable USB — sin internet y con audio independiente.
-          </p>
-          <ul className="portal-list">
-            <li>Descarga protegida con sesión verificada (Supabase Auth + Cloudflare Worker).</li>
-            <li>Cero publicidad, cero rastreo y actualización verificada con hash SHA-256.</li>
-            <li>Si no tienes la función disponible, <strong>solicítalo a tu agencia</strong> para probarla.</li>
-          </ul>
-          <a href="#tutoriales" className="portal-guide-link">
-            Ver tutorial de conexión por QR (puerto 4450) <ArrowRight size={15} />
-          </a>
-        </article>
-
-        <article className="portal-card portal-card-auth">
-          {!configured ? (
-            <div className="portal-stack">
-              <div className="portal-title portal-title-warn">
-                <Lock size={18} /> Portal en configuración segura
-              </div>
-              <p className="portal-note">
-                La descarga de <strong>GalactikCam.apk</strong> se habilita iniciando sesión con tu cuenta de plan pago. Mientras se vincula el servidor de descarga, también puedes descargarla directamente desde el módulo <strong>Celular Studio</strong> dentro de Galactik Live 3.3.6.
-              </p>
-            </div>
-          ) : session ? (
-            <div className="portal-stack">
-              <div className="portal-session">
-                <div>
-                  <div className="portal-session-meta">
-                    Sesión verificada · Plan {session.plan}
-                    {session.hasCelularPack ? ' · Extra Celular Studio' : ''}
-                  </div>
-                  <div className="portal-session-email">{session.email}</div>
-                </div>
-                <button
-                  type="button"
-                  className="button ghost portal-logout"
-                  onClick={() => setSession(null)}
-                >
-                  <LogOut size={15} /> Salir
-                </button>
-              </div>
-              <button type="button" className="button primary" disabled={busy} onClick={() => void handleDownload()}>
-                <Download size={18} /> {busy ? 'Preparando descarga...' : `Descargar GalactikCam v${session.version || '1.0.5'}`}
-              </button>
-              {session.sha256 && <div className="portal-hash">SHA-256: {session.sha256}</div>}
-              {info && <p className="portal-msg portal-msg-ok">{info}</p>}
-              {error && <p className="portal-msg portal-msg-err">{error}</p>}
-            </div>
-          ) : (
-            <form className="portal-stack" onSubmit={(e) => void handleLogin(e)}>
-              <div className="portal-title">
-                <Lock size={17} /> Inicia sesión para descargar el APK
-              </div>
-              <input
-                type="email"
-                required
-                autoComplete="email"
-                className="portal-input"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="tu@correo.com"
-              />
-              <input
-                type="password"
-                required
-                autoComplete="current-password"
-                className="portal-input"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Contraseña"
-              />
-              {error && <p className="portal-msg portal-msg-err">{error}</p>}
-              <button type="submit" className="button primary" disabled={busy}>
-                <Download size={17} /> {busy ? 'Verificando plan...' : 'Entrar y descargar APK'}
-              </button>
-              <span className="portal-hint">
-                ¿No tienes acceso? Solicítalo a tu agencia para probar esta función nueva.
-              </span>
-            </form>
+    <div className="portal">
+      {!configured ? (
+        <div className="stack">
+          <h3>Instálala desde tu PC</h3>
+          <p>Abre TikPrime, entra a Celular Studio y escanea el código con tu Android. La descarga sale de tu propia PC.</p>
+        </div>
+      ) : session ? (
+        <div className="stack">
+          <h3>Todo listo</h3>
+          <p>{session.email} · Plan {session.plan}</p>
+          <button type="button" className="btn solid" disabled={busy} onClick={() => void handleDownload()}>
+            <Download size={18} /> {busy ? 'Preparando…' : `Descargar TikPrimeCel ${session.version || ''}`}
+          </button>
+          <button type="button" className="btn quiet" onClick={() => setSession(null)}>
+            <LogOut size={16} /> Usar otra cuenta
+          </button>
+          {session.sha256 && (
+            <details className="hash">
+              <summary>Código para comprobar el archivo</summary>
+              <code>{session.sha256}</code>
+            </details>
           )}
-        </article>
-      </div>
-    </section>
+          {info && <p className="ok" role="status">{info}</p>}
+          {error && <p className="bad" role="alert">{error}</p>}
+        </div>
+      ) : (
+        <form className="stack" onSubmit={(e) => void handleLogin(e)}>
+          <h3>Descarga TikPrimeCel</h3>
+          <p>Entra con tu cuenta de TikPrime. Viene con PLUS y PRO.</p>
+          <label>
+            Correo
+            <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          </label>
+          <label>
+            Contraseña
+            <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          </label>
+          {error && <p className="bad" role="alert">{error}</p>}
+          <button type="submit" className="btn solid" disabled={busy}>
+            {busy ? 'Revisando tu plan…' : 'Entrar para descargar'}
+          </button>
+          <p className="hint">También puedes instalarla desde la PC: TikPrime → Celular Studio → escanea el código.</p>
+        </form>
+      )}
+    </div>
   )
 }

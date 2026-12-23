@@ -1,200 +1,341 @@
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { ArrowRight, Check, Copy, Menu, Plus, X } from 'lucide-react'
 import { media } from './media'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowDownToLine, ArrowRight, ArrowUpRight, Check, Gamepad2, Layers, Maximize2, Menu, MessageCircle, Mic2, Music2, Plus, Skull, Sparkles, X, Zap } from 'lucide-react'
-import { contact, download, faqs, games, nav, panels, plans, releases, steps, support, type TutorialItem } from './content'
-import { Download, Hero } from './Hero'
 import { AndroidPortal } from './AndroidPortal'
-import { TutorialDetail, Tutorials } from './Tutorials'
+import { contact, download, faqs, gifts, guides, modules, nav, plans, reactions, releases, shots, site, steps, support } from './content'
 
-function Logo(){
- return <a className="brand" href="#inicio"><img src={media('./galactk-logo.png')} width="48" height="48" alt=""/>Galactik<span>App</span></a>
+const tint = (accent: string) => ({ '--accent': accent }) as CSSProperties
+
+function Logo() {
+  return (
+    <a className="logo" href="#inicio">
+      <img src={media('./marca.svg')} width="34" height="34" alt="" />
+      TikPrime
+    </a>
+  )
 }
 
-function Nav(){
- const [open,toggle]=useState(false)
- const bar=useRef<HTMLElement>(null)
- const btn=useRef<HTMLButtonElement>(null)
- useEffect(()=>{
-  const update=()=>bar.current?.classList.toggle('scrolled',window.scrollY>20)
-  const close=(e:KeyboardEvent)=>{if(e.key==='Escape'&&open){toggle(false);btn.current?.focus()}}
-  const away=(e:Event)=>{if(!bar.current?.contains(e.target as Node))toggle(false)}
-  update()
-  window.addEventListener('scroll',update,{passive:true})
-  document.addEventListener('keydown',close)
-  document.addEventListener('pointerdown',away)
-  document.addEventListener('focusin',away)
-  return ()=>{window.removeEventListener('scroll',update);document.removeEventListener('keydown',close);document.removeEventListener('pointerdown',away);document.removeEventListener('focusin',away)}
- },[open])
- return <header ref={bar} className={open?'expanded':''}>
-  <div className="wrap top" onClick={e=>{if((e.target as Element).closest('a'))toggle(false)}}>
-   <Logo/>
-   <nav id="menu" aria-label="Principal">
-    {nav.map(([text,id])=><a href={'#'+id} key={id}>{text}</a>)}
-    <a className="compact" href={support} target="_blank" rel="noreferrer">Soporte por WhatsApp <ArrowUpRight size={16}/></a>
-   </nav>
-   <a className="top-action computer" data-event="windows-nav" href={download}><ArrowDownToLine size={17}/> Descargar</a>
-   <a className="top-action phone" href="#planes">Ver planes</a>
-   <button ref={btn} className="compact burger" aria-controls="menu" aria-expanded={open} aria-label={open?'Cerrar menú':'Abrir menú'} onClick={()=>toggle(!open)}>{open?<X/>:<Menu/>}</button>
-  </div>
- </header>
+/** En PC descarga; en el celular copia el enlace, porque el instalador es de Windows. */
+function Get({ quiet = false }: { quiet?: boolean }) {
+  const [state, setState] = useState<'idle' | 'copied' | 'manual'>('idle')
+  useEffect(() => {
+    if (state !== 'copied') return
+    const id = setTimeout(() => setState('idle'), 3500)
+    return () => clearTimeout(id)
+  }, [state])
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(site)
+      setState('copied')
+    } catch {
+      setState('manual')
+    }
+  }
+  return (
+    <>
+      <a className={'btn on-pc ' + (quiet ? 'quiet' : 'solid')} href={download} data-event="windows">
+        Descargar gratis
+      </a>
+      <button type="button" className={'btn on-phone ' + (quiet ? 'quiet' : 'solid')} onClick={() => void copy()}>
+        {state === 'copied' ? <Check size={18} /> : <Copy size={18} />}
+        <span aria-live="polite">{state === 'copied' ? 'Enlace copiado' : 'Copiar enlace para mi PC'}</span>
+      </button>
+      {state === 'manual' && <input className="on-phone" readOnly aria-label="Enlace para tu PC" value={site} onFocus={(e) => e.currentTarget.select()} />}
+    </>
+  )
 }
 
-function Dialog({label,children,close}:{label:string,children:ReactNode,close:()=>void}){
- const ref=useRef<HTMLDialogElement>(null)
- useEffect(()=>{
-  const d=ref.current!
-  d.showModal()
-  document.body.style.overflow='hidden'
-  return ()=>{d.close();document.body.style.overflow=''}
- },[])
- return <dialog aria-label={label} ref={ref} onCancel={close} onClick={e=>{if(e.target===ref.current)close()}}>
-  <div className="dialog-inner"><button className="close" onClick={close} aria-label="Cerrar"><X/></button>{children}</div>
- </dialog>
+function Header() {
+  const [open, setOpen] = useState(false)
+  const [solid, setSolid] = useState(false)
+  useEffect(() => {
+    const scroll = () => setSolid(window.scrollY > 24)
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    scroll()
+    window.addEventListener('scroll', scroll, { passive: true })
+    document.addEventListener('keydown', key)
+    return () => {
+      window.removeEventListener('scroll', scroll)
+      document.removeEventListener('keydown', key)
+    }
+  }, [])
+  return (
+    <header className={solid || open ? 'solid-bar' : ''}>
+      <div className="wrap bar">
+        <Logo />
+        <nav id="menu" className={open ? 'open' : ''} aria-label="Principal" onClick={() => setOpen(false)}>
+          {nav.map(([text, id]) => (
+            <a key={id} href={'#' + id}>{text}</a>
+          ))}
+          <a href={support} target="_blank" rel="noreferrer">Soporte</a>
+        </nav>
+        <a className="btn solid small on-pc" href={download} data-event="windows-nav">Descargar</a>
+        <button type="button" className="burger" aria-controls="menu" aria-expanded={open} aria-label={open ? 'Cerrar menú' : 'Abrir menú'} onClick={() => setOpen(!open)}>
+          {open ? <X /> : <Menu />}
+        </button>
+      </div>
+    </header>
+  )
 }
 
-type OpenView = {type:'video'} | {type:'game'|'panel',index:number} | {type:'tutorial',item:TutorialItem}
-function MusicDemo(){
- const [requested,set]=useState(false)
- return <div className="screen music-preview">
-   <img loading="lazy" alt="" src={media('./art/banner-sounds-pro.webp')}/>
-   {requested?<div className="music-demo">
-    <div aria-live="polite"><strong>Órbita · Galactik</strong><span>Pedido de Luna · Demo</span></div>
-    <audio src={media('./orbita.m4a')} aria-label="Fragmento musical Órbita" controls autoPlay/>
-   </div>:<button className="button ghost" onClick={()=>set(true)}><Music2/>Simular pedido musical</button>}
- </div>
-}
-function Features({display}:{display:(v:OpenView)=>void}){
- const [index,select]=useState(0)
- const [file,title,heading,desc]=panels[index]
- return <section id="funciones" className="wrap block">
-  <div className="kicker"><Gamepad2/>Juegos interactivos</div>
-  <h2>Un regalo, <em>otra partida.</em></h2>
-  <div className="games">{games.map((g,i)=>
-    <button key={g.title} className="game" onClick={()=>display({type:'game',index:i})}>
-     <img loading="lazy" src={media('./art/'+g.art+'.webp')} alt={g.alt}/>
-     <span className="circle"><ArrowUpRight/></span>
-     <span className="game-copy"><strong>{g.title}</strong><span>{g.action}</span></span>
-    </button>)}</div>
-  <div className="showcase">
-   <div>
-    <div className="kicker"><Layers/>Dentro de Galactik</div>
-    <h2>Todo en una <em>ventana.</em></h2>
-    <div className="panel-tabs" role="group" aria-label="Explorar módulos">
-     {panels.map(([id,tab],n)=>{const Icon=[Zap,Mic2,Sparkles,Layers,Music2][n];return <button key={id} aria-pressed={n===index} onClick={()=>select(n)}><Icon size={17}/>{tab}</button>})}
-    </div>
-    <div aria-live="polite"><h3>{heading}</h3><p>{desc}</p></div>
-   </div>
-   {file==='musica'?<MusicDemo/>:<button className={'screen '+(index===3?'overlay':'')} aria-label={'Ampliar captura de '+title} onClick={()=>display({type:'panel',index})}>
-    <span className="screen-bar"><span>Galactik App / {title}</span><Maximize2 size={18}/></span>
-    <img key={file} loading="lazy" src={media('./shots/'+file+'.webp')} alt={'Panel de '+title}/>
-   </button>}
-  </div>
- </section>
-}
-
-function GameDemo({index}:{index:number}){
- const [score,update]=useState([0,0])
- const game=games[index]
- function add(team:number){update(prev=>prev.map((n,i)=>i===team?n+1:n))}
- return <article>
-  <h3>{game.title} · {game.cue}</h3><p>{game.detail}</p>
-  <div className="demo-row">
-   <button className="button ghost" onClick={()=>add(0)}>{['Simular rayo','+1 Rosa','Simular tarjeta'][index]}</button>
-   {index===1&&<button className="button ghost" onClick={()=>add(1)}>+1 GG</button>}
-   <output>{index===1?'Rosas '+score[0]+' : '+score[1]+' GGs':score[0]===0?'Demo':index===0?'⚡ Rayos activados ×'+score[0]:'Tarjeta '+score[0]+' · '+['Cambio de vehículo','Modo turbo','Salto'][ (score[0]-1)%3]}</output>
-  </div>
-  <img src={media('./shots/'+game.shot+'.webp')} alt={'Captura de '+game.shot}/>
- </article>
+/** La portada funciona como la pantalla de inicio de la app: eliges un módulo y todo cambia. */
+function Hero({ version }: { version: string }) {
+  const [index, setIndex] = useState(0)
+  const rail = useRef<HTMLDivElement>(null)
+  const item = modules[index]
+  function move(e: React.KeyboardEvent) {
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+    if (!step) return
+    e.preventDefault()
+    const next = (index + step + modules.length) % modules.length
+    setIndex(next)
+    rail.current?.querySelectorAll('button')[next]?.focus()
+  }
+  return (
+    <section id="inicio" className="hero" style={tint(item.accent)}>
+      <div className="stage-art" aria-hidden>
+        <img key={item.id} src={media(`./arte/${item.id}-hero.webp`)} width="1280" height="720" fetchPriority="high" alt="" />
+      </div>
+      <div className="wrap hero-copy" key={item.id}>
+        <p className="kicker">{item.kicker}</p>
+        {index === 0 ? <h1>{item.title}</h1> : <h2 className="as-title">{item.title}</h2>}
+        <p className="lead">{item.text}</p>
+      </div>
+      <div className="wrap hero-actions">
+        <Get />
+        <a className="btn quiet" href="#prueba">Ver cómo funciona</a>
+        <small>Windows 10 y 11 · Versión {version} · Sin tarjeta</small>
+      </div>
+      <div className="wrap rail" ref={rail} role="group" aria-label="Herramientas de TikPrime" onKeyDown={move}>
+        {modules.map((m, n) => (
+          <button key={m.id} type="button" aria-pressed={n === index} style={tint(m.accent)} onClick={() => setIndex(n)}>
+            <img src={media(`./arte/${m.id}-tile.webp`)} alt="" loading={n < 7 ? 'eager' : 'lazy'} />
+            <span>{m.name}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  )
 }
 
-function Start(){
- return <section id="pasos" className="steps block">
-  <div className="wrap">
-   <h2>Tu primer LIVE <em>en tres pasos.</em></h2>
-   <div className="columns">{steps.map(([name,text],n)=><article key={name}><span>0{n+1}</span><h3>{name}</h3><p>{text}</p></article>)}</div>
-  </div>
- </section>
+/** Una regla de la app contada como frase, con el resultado al lado. */
+function Try() {
+  const [gift, setGift] = useState(0)
+  const [reaction, setReaction] = useState(0)
+  const [shot, setShot] = useState(0)
+  const g = gifts[gift]
+  const r = reactions[reaction]
+  const pick = (set: (n: number) => void, n: number) => {
+    set(n)
+    setShot((s) => s + 1)
+  }
+  return (
+    <section id="prueba" className="wrap block try" style={tint(r.accent)}>
+      <div className="sentence">
+        <h2>Así se arma una regla</h2>
+        <p className="say">Cuando me manden</p>
+        <div className="choices" role="group" aria-label="Regalo">
+          {gifts.map((x, n) => (
+            <button key={x.name} type="button" aria-pressed={n === gift} onClick={() => pick(setGift, n)}>
+              <img src={media(`./gifts/${x.file}.webp`)} width="36" height="36" alt="" />
+              {x.name}
+            </button>
+          ))}
+        </div>
+        <p className="say">quiero que</p>
+        <div className="choices" role="group" aria-label="Reacción">
+          {reactions.map((x, n) => (
+            <button key={x.id} type="button" aria-pressed={n === reaction} onClick={() => pick(setReaction, n)}>{x.label}</button>
+          ))}
+        </div>
+        <button type="button" className="btn solid" onClick={() => setShot((s) => s + 1)}>Probar</button>
+        <p className="hint">En la app es igual: eliges el regalo, eliges qué pasa y pulsas «Probar». {r.note}.</p>
+      </div>
+      <div className="phone" role="img" aria-label={`Ejemplo: ${g.who} envía ${g.one} ${g.name}. ${r.line(g)}`}>
+        <div className="live"><b>LIVE</b><span>Tu directo</span></div>
+        <div key={shot + r.id + g.name} className="burst">
+          <img src={media(`./arte/${r.art}-tile.webp`)} alt="" />
+          <strong>{r.line(g)}</strong>
+        </div>
+        <div key={'c' + shot + g.name} className="sent">
+          <img src={media(`./gifts/${g.file}.webp`)} width="38" height="38" alt="" />
+          <span><b>{g.who}</b> envió {g.one} {g.name}</span>
+        </div>
+      </div>
+    </section>
+  )
 }
 
-function Pricing(){
- const [pen,setPen]=useState(false)
- const [rate,setRate]=useState('3.50')
- const n=Number(rate.replace(',','.'))
- const valid=Number.isFinite(n)&&n>0&&n<100
- const price=(v:number)=>pen&&valid?'S/ '+(v*n).toFixed(2):'US$ '+v
- return <section id="planes" className="wrap block">
-  <div className="price-header">
-   <div><div className="kicker">Planes y pases</div><h2>Empieza <em>gratis.</em></h2></div>
-   <div className="currency" role="group" aria-label="Moneda">
-    {['USD','PEN'].map((x,i)=><button aria-pressed={pen===!!i} key={x} onClick={()=>setPen(!!i)}>{x}</button>)}
-   </div>
-  </div>
-  {pen&&<label className="rate">Cambio referencial por dólar en soles <input aria-label="Tipo de cambio" value={rate} inputMode="decimal" onChange={e=>setRate(e.target.value)}/>{!valid&&<span role="alert">Ingresa un valor válido. Se muestran dólares.</span>}</label>}
-  <div className="columns">{plans.map(p=><article key={p.name} className={'plan '+p.name}>
-   <h3>{p.name}<span>{p.tag}</span></h3>
-   <strong>{p.price?price(p.price):'Gratis'}{p.price>0&&<small> / mes</small>}</strong>
-   <ul>{p.items.map(item=><li key={item}><Check/>{item}</li>)}</ul>
-   {p.price?<a data-event={'plan-'+p.name} className={'button '+(p.name==='Pro'?'primary':'ghost')} href={contact('Quiero activar '+p.name+' por US$ '+p.price+' al mes.')} target="_blank" rel="noreferrer"><MessageCircle/>Quiero {p.name}</a>:<Download/>}
-  </article>)}</div>
-  <div className="passes"><p>¿Solo un directo especial? <strong>Prueba Pro por unos días.</strong></p>
-  {[[1,'24 horas'],[5,'7 días']].map(([v,label])=><a data-event={'pase-'+v} key={v} href={contact('Quiero el pase Pro de '+label+' por US$ '+v+'.')} target="_blank" rel="noreferrer">{label} · {price(+v)} <ArrowUpRight size={17}/></a>)}</div>
-  <small className="note">Los planes y pases de pago se activan por WhatsApp. Confirma el importe antes de pagar.</small>
- </section>
+function Inside() {
+  const [index, setIndex] = useState(0)
+  const s = shots[index]
+  return (
+    <section id="dentro" className="wrap block">
+      <div className="split-head">
+        <h2>Así se ve por dentro</h2>
+        <div className="tabs" role="group" aria-label="Pantallas de la app">
+          {shots.map((x, n) => (
+            <button key={x.id} type="button" aria-pressed={n === index} onClick={() => setIndex(n)}>{x.tab}</button>
+          ))}
+        </div>
+      </div>
+      <figure className="window">
+        <img key={s.id} src={media(`./capturas/${s.id}.webp`)} width="1600" height="832" loading="lazy" alt={`TikPrime, pantalla ${s.tab}`} />
+        <figcaption aria-live="polite"><b>{s.title}</b> {s.text}</figcaption>
+      </figure>
+    </section>
+  )
 }
 
-function Origin(){
- const [count,set]=useState(97)
- return <section className="origin wrap" id="historia">
-  <div><div className="kicker">Creada en Perú por GZ7</div><h2>Todo empezó con <em>un contador.</em></h2>
-  <p>“Tenía cuatro apps abiertas para hacer un directo. Programé un contador de muertes para Minecraft y, si llegaba a 100, me tocaban 300 sentadillas. El chat quería saber de dónde lo había sacado. Así nació Galactik.”</p></div>
-  <div className="challenge"><Skull size={34}/><strong aria-live="polite">{count===100?'FINISH':count+' / 100'}</strong>
-   <span>{count===100?'¡300 sentadillas para GZ7!':'Muertes en la partida'}</span>
-   <button className="button ghost" onClick={()=>set(c=>c===100?97:c+1)}>{count===100?'Reiniciar reto':'Simular una muerte'}</button>
-  </div>
- </section>
+function Compare() {
+  const [cut, setCut] = useState(50)
+  return (
+    <figure className="compare" style={{ '--cut': cut + '%' } as CSSProperties}>
+      <div className="frames">
+        <img src={media('./celular/antes.webp')} width="1360" height="760" loading="lazy" alt="Imagen de 720p estirada, con bordes suaves" />
+        <img className="after" src={media('./celular/despues.webp')} width="1360" height="760" loading="lazy" alt="La misma imagen agrandada por la PC, con bordes nítidos" />
+        <span className="tag left">Solo estirada</span>
+        <span className="tag right">Con TikPrime</span>
+        <i aria-hidden />
+        <input type="range" min="0" max="100" value={cut} onChange={(e) => setCut(Number(e.target.value))} aria-label="Comparar antes y después" />
+      </div>
+      <figcaption>Imagen de prueba enviada a 720p. La PC la agranda y define los bordes; no inventa detalle que el celular no captó.</figcaption>
+    </figure>
+  )
 }
 
-function App(){
- const [version,update]=useState('3.3.6')
- const [view,display]=useState<OpenView|null>(null)
- useEffect(()=>{
-  if(window.galactikAssets)return
-  const ctrl=new AbortController()
-  fetch(releases,{signal:ctrl.signal}).then(res=>res.ok?res.json():null).then(info=>{
-   if(/^v?\d+\.\d+\.\d+$/.test(info?.tag_name))update(info.tag_name.replace(/^v/,''))
-  }).catch(()=>{})
-  return ()=>ctrl.abort()
- },[])
- function action(target:EventTarget){
-  const name=(target as HTMLElement).closest('[data-event]')?.getAttribute('data-event')
-  if(name)window.dispatchEvent(new CustomEvent('galactik:action',{detail:{name}}))
- }
- return <div onClick={e=>action(e.target)}>
-  <a className="skip" href="#inicio">Ir al contenido</a>
-  <Nav/>
-  <main>
-   <Hero watch={()=>display({type:'video'})} version={version}/>
-   <Features display={display}/>
-   <Tutorials open={item=>display({type:'tutorial',item})}/>
-   <AndroidPortal/>
-   <Start/>
-   <Pricing/>
-   <Origin/>
-   <section className="wrap block faq" id="preguntas">
-    <div><h2>¿Dudas?</h2><a href={support} target="_blank" rel="noreferrer">Habla con soporte <ArrowRight size={18}/></a></div>
-    <div>{faqs.map(([q,a])=><details key={q}><summary>{q}<Plus/></summary><p>{a}</p></details>)}</div>
-   </section>
-   <section className="final"><div className="wrap"><h2>Deja jugar <em>a tu chat.</em></h2><Download/></div></section>
-  </main>
-  <footer className="wrap"><Logo/><a href="#tutoriales">Tutoriales</a><a href="#celular">Android</a><a href={support} target="_blank" rel="noreferrer">WhatsApp</a><span>Discord · cj7_tutoriales</span><a href="#historia">Historia</a>
-   <small>© {new Date().getFullYear()} GZ7 · Herramienta independiente, sin afiliación oficial con TikTok, Mojang, Roblox ni Rockstar Games.</small>
-  </footer>
-  {view&&<Dialog label={view.type==='video'?'Tráiler de Galactik':view.type==='tutorial'?view.item.title:view.type==='game'?games[view.index].title:panels[view.index][1]} close={()=>display(null)}>
-    {view.type==='video'?<video controls playsInline autoPlay poster={media('./art/poster.jpg')} src={media('./galactik.mp4')} aria-label="Tráiler de Galactik App narrado en español"><track kind="captions" srcLang="es" label="Español" src={media('./galactik-es.vtt')}/></video>:view.type==='tutorial'?
-     <TutorialDetail item={view.item} close={()=>display(null)}/>:view.type==='game'?
-     <GameDemo index={view.index}/>:
-     <img src={media('./shots/'+panels[view.index][0]+'.webp')} alt={'Captura de '+panels[view.index][1]}/>}
-  </Dialog>}
- </div>
+function Phone() {
+  return (
+    <section id="celular" className="block cel" style={tint('#7DD3FC')}>
+      <div className="wrap cel-grid">
+        <div>
+          <p className="kicker">App para Android</p>
+          <h2>TikPrimeCel: tu celular como cámara o capturadora</h2>
+          <ul className="facts">
+            <li><b>La calidad se elige una sola vez, en la PC.</b> El celular la recibe y cambia al momento.</li>
+            <li><b>La PC hace el trabajo pesado.</b> Agranda la imagen con nitidez, hasta 4K si tu tarjeta de video alcanza.</li>
+            <li><b>Va directo a tu PC.</b> Por Wi-Fi o cable USB, sin gastar internet.</li>
+          </ul>
+        </div>
+        <AndroidPortal />
+        <Compare />
+      </div>
+    </section>
+  )
+}
+
+function Guides() {
+  return (
+    <section id="guias" className="wrap block">
+      <h2>De cero a tu primer directo</h2>
+      <ol className="steps">
+        {steps.map(([title, text]) => (
+          <li key={title}><h3>{title}</h3><p>{text}</p></li>
+        ))}
+      </ol>
+      <div className="fold">
+        {guides.map((g) => (
+          <details key={g.title} name="guia">
+            <summary>{g.title}<Plus aria-hidden /></summary>
+            <ol>{g.steps.map((x) => <li key={x}>{x}</li>)}</ol>
+            <p className="hint">{g.tip}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function Plans() {
+  const [yearly, setYearly] = useState(false)
+  return (
+    <section id="planes" className="wrap block">
+      <div className="split-head">
+        <h2>Empieza gratis. Paga si te sirve.</h2>
+        <div className="tabs" role="group" aria-label="Periodo de pago">
+          <button type="button" aria-pressed={!yearly} onClick={() => setYearly(false)}>Mensual</button>
+          <button type="button" aria-pressed={yearly} onClick={() => setYearly(true)}>Anual</button>
+        </div>
+      </div>
+      <div className="plans">
+        {plans.map((p) => {
+          const price = yearly ? p.year : p.month
+          const saved = p.month * 12 - p.year
+          return (
+            <article key={p.id} className={p.id === 'Pro' ? 'best' : ''}>
+              <h3>{p.id}</h3>
+              <p>{p.tag}</p>
+              <strong className="price">{price ? `US$ ${price}` : 'US$ 0'}{price > 0 && <small>{yearly ? ' al año' : ' al mes'}</small>}</strong>
+              <span className="saved">{yearly && saved > 0 ? `Ahorras US$ ${saved} frente a 12 meses` : '\u00a0'}</span>
+              <ul>{p.items.map((x) => <li key={x}><Check size={17} aria-hidden />{x}</li>)}</ul>
+              {p.month ? (
+                <a className={'btn ' + (p.id === 'Pro' ? 'solid' : 'quiet')} target="_blank" rel="noreferrer" data-event={'plan-' + p.id}
+                  href={contact(`Quiero activar ${p.id} por US$ ${price} ${yearly ? 'al año' : 'al mes'}.`)}>
+                  Quiero {p.id}
+                </a>
+              ) : (
+                <Get quiet />
+              )}
+            </article>
+          )
+        })}
+      </div>
+      <p className="passes">
+        ¿Solo un directo especial? Prueba PRO{' '}
+        <a href={contact('Quiero el pase Pro de 24 horas por US$ 1.')} target="_blank" rel="noreferrer">24 horas por US$ 1</a> o{' '}
+        <a href={contact('Quiero el pase Pro de 7 días por US$ 5.')} target="_blank" rel="noreferrer">7 días por US$ 5</a>. Los pagos se activan por WhatsApp.
+      </p>
+    </section>
+  )
+}
+
+function App() {
+  const [version, setVersion] = useState('4.0.0')
+  useEffect(() => {
+    if (window.galactikAssets) return
+    const ctrl = new AbortController()
+    fetch(releases, { signal: ctrl.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((info: { tag_name?: string } | null) => {
+        const tag = info?.tag_name ?? ''
+        if (/^v?\d+\.\d+\.\d+$/.test(tag)) setVersion(tag.replace(/^v/, ''))
+      })
+      .catch(() => {})
+    return () => ctrl.abort()
+  }, [])
+  return (
+    <>
+      <a className="skip" href="#prueba">Ir al contenido</a>
+      <Header />
+      <main>
+        <Hero version={version} />
+        <Try />
+        <Inside />
+        <Phone />
+        <Guides />
+        <Plans />
+        <section id="preguntas" className="wrap block faq">
+          <div>
+            <h2>Preguntas</h2>
+            <a href={support} target="_blank" rel="noreferrer">Escríbenos por WhatsApp <ArrowRight size={17} aria-hidden /></a>
+          </div>
+          <div className="fold">
+            {faqs.map(([q, a], n) => (
+              <details key={q} open={n === 0}><summary>{q}<Plus aria-hidden /></summary><p>{a}</p></details>
+            ))}
+          </div>
+        </section>
+      </main>
+      <footer>
+        <div className="wrap foot">
+          <Logo />
+          <a href={support} target="_blank" rel="noreferrer">WhatsApp</a>
+          <span>Discord: cj7_tutoriales</span>
+          <span>Hecho en Perú por GZ7</span>
+          <small>TikPrime es el nuevo nombre de Galactik App. Herramienta independiente, sin afiliación con TikTok, Mojang, Roblox ni Rockstar Games.</small>
+        </div>
+      </footer>
+    </>
+  )
 }
 export default App

@@ -1,172 +1,91 @@
 export const site = 'https://galactik-landing.vercel.app/'
-export const download = 'https://github.com/cyber-gz7/galactik-landing/releases/latest/download/Galactik.App_x64-setup.exe'
+export const download = 'https://github.com/cyber-gz7/galactik-landing/releases/latest/download/TikPrime_x64-setup.exe'
 export const releases = 'https://api.github.com/repos/cyber-gz7/galactik-landing/releases/latest'
-export const contact = (topic: string) => 'https://wa.me/@cybergz7?text=' + encodeURIComponent('Hola, me interesa Galactik App. ' + topic)
+export const contact = (topic: string) => 'https://wa.me/@cybergz7?text=' + encodeURIComponent('Hola, me interesa TikPrime. ' + topic)
 export const support = contact('¿Me ayudan a configurar mi directo?')
-export const nav = [['Funciones','funciones'],['Tutoriales','tutoriales'],['Android','celular'],['Planes','planes'],['Preguntas','preguntas']]
-export const gifts = [
-  {name:'Rosa', file:'rose-1-coins', who:'Luna', effect:'Rayo activado', description:'Un rayo cruza la escena.'},
-  {name:'Galaxia', file:'galaxy-1000-coins', who:'Alex', effect:'Portal abierto', description:'Aparece un portal de energía.'},
-  {name:'GG', file:'gg-1-coins', who:'Dani', effect:'+1 victoria', description:'El marcador del equipo suma una victoria.'},
-]
-export const games = [
-  {title:'Minecraft', alt:'Una fortaleza bajo una tormenta violeta', art:'game-minecraft', action:'Invoca un rayo, un jefe o un kit con cada regalo.', shot:'minecraft', cue:'Regalo → Efecto en tu servidor', detail:'Elige una plantilla, asigna un regalo y comprueba la regla antes de salir en vivo. Puedes usar tu servidor o crear uno desde la app.'},
-  {title:'Roblox', alt:'Pistas de obstáculos azul y violeta', art:'banner-roblox-duel-pro', action:'Divide el chat en equipos y convierte regalos en puntos.',shot:'roblox',cue:'Rosas contra GGs',detail:'Tú marcas la meta de victorias. Cada equipo suma con sus regalos y el marcador muestra quién va ganando en directo.'},
-  {title:'GTA V', alt:'Auto deportivo en una avenida de neón',art:'game-gta',action:'Muestra las tarjetas de acción de tu partida en OBS.',shot:'acciones',cue:'Regalo → Tarjeta de acción',detail:'Configura los eventos que aparecen en tu pantalla y agrega la fuente de navegador a tu transmisión. Esta captura muestra el editor general de acciones.'},
-]
-export const panels = [
-  ['acciones','Acciones','Elige qué pasa con cada regalo','Asocia un regalo, un comentario o un nuevo seguidor a una acción. Guarda perfiles según el juego.'],
-  ['voz','Voz del chat','Escucha el chat mientras juegas','Elige la voz, la velocidad y qué mensajes se leen. Los motores locales se ejecutan en tu PC.'],
-  ['alertas','Alertas','Pon a tus espectadores en pantalla','Personaliza las alertas de regalo con sonido y video. Con PRO también puedes quitar el fondo con croma.'],
-  ['ov-taptaps','Overlays','Lleva la meta al directo','Muestra el progreso de los tap taps, los rankings y el mejor regalo. Copia el enlace a OBS o TikTok LIVE Studio.'],
-  ['musica','Música','Deja que el chat elija la canción','Simula un pedido musical y escucha un fragmento de la banda sonora de Galactik.'],
-]
-export const steps = [
-  ['Conecta tu cuenta','Instala Galactik en Windows, crea tu cuenta y escribe tu usuario de TikTok.'],
-  ['Elige las reacciones','Asigna un regalo a un efecto y pruébalo antes del directo.'],
-  ['Sal en vivo','Añade los overlays como fuente de navegador en OBS o TikTok LIVE Studio.'],
-]
-export const plans = [
- {name:'Free',price:0,tag:'Para tu primer directo',items:['2 horas al día con cuenta','6 acciones y 6 reglas de Minecraft','Tops y metas con marca de agua']},
- {name:'Plus',price:9,tag:'Para tu juego principal',items:['Hasta 10 horas al día','Roblox o Minecraft completo','Todas las voces estándar','Celular Studio (Android sin cables)','Overlays sin marca de agua']},
- {name:'Pro',price:15,tag:'Para combinar juegos y formatos',items:['Sin límite de horas','Roblox y Minecraft completos','Hasta 30 reglas activas en Minecraft','Música del chat y voces de personaje','Celular Studio (Android sin cables)','Videos propios y alertas con croma']}
-]
-export interface TutorialItem {
+
+export const nav = [
+  ['Cómo funciona', 'prueba'],
+  ['Por dentro', 'dentro'],
+  ['Celular', 'celular'],
+  ['Guías', 'guias'],
+  ['Planes', 'planes']
+] as const
+
+export interface Module {
   id: string
-  category: 'Primeros pasos' | 'OBS y Alertas' | 'Juegos' | 'Celular Studio'
+  name: string
+  kicker: string
   title: string
-  duration: string
-  level: string
-  summary: string
-  shot: string
-  video?: string
-  captions?: string
-  poster?: string
-  youtubeEmbed?: string
-  steps: string[]
-  tip: string
+  text: string
+  accent: string
 }
-export const tutorials: TutorialItem[] = [
-  {
-    id: 'inicio',
-    category: 'Primeros pasos',
-    title: 'Instalación y primer LIVE en Windows',
-    duration: '0:53',
-    level: 'Básico',
-    summary: 'Instala Galactik App, vincula tu cuenta de TikTok sin contraseña y haz tu primera prueba.',
-    shot: 'inicio',
-    video: './tutorials/inicio.mp4',
-    captions: './tutorials/inicio-es.vtt',
-    poster: './tutorials/inicio-poster.jpg',
-    steps: [
-      'Descarga e instala Galactik.App_x64-setup.exe en Windows 10 o 11.',
-      'Inicia sesión con tu correo registrado en Galactik App.',
-      'Escribe tu @usuario de TikTok sin introducir tu contraseña de TikTok.',
-      'Simula un evento de prueba en el panel antes de abrir tu directo.'
-    ],
-    tip: 'En el plan Free tienes 2 horas diarias para probar overlays y reglas en un directo real.'
-  },
-  {
-    id: 'obs-overlays',
-    category: 'OBS y Alertas',
-    title: 'Conectar Overlays en OBS y TikTok LIVE Studio',
-    duration: '0:58',
-    level: 'Básico',
-    summary: 'Agrega rankings, metas de tap taps y barras en vivo como Fuente de Navegador.',
-    shot: 'overlays-panel',
-    video: './tutorials/obs-overlays.mp4',
-    captions: './tutorials/obs-overlays-es.vtt',
-    poster: './tutorials/obs-overlays-poster.jpg',
-    steps: [
-      'Copia la URL local http://127.0.0.1:4000/... desde el módulo de Overlays.',
-      'Agrega una Fuente de Navegador en OBS Studio o TikTok LIVE Studio.',
-      'Ajusta la resolución a 720×1080 para vertical o 1920×1080 para escena completa.',
-      'Activa "Actualizar el navegador cuando la escena se active" para mantenerlo sincronizado.'
-    ],
-    tip: 'Mantén Galactik App abierta durante todo el directo para que los overlays reciban eventos en tiempo real.'
-  },
-  {
-    id: 'alertas-croma',
-    category: 'OBS y Alertas',
-    title: 'Alertas con video y Croma Key GPU',
-    duration: '0:50',
-    level: 'Pro',
-    summary: 'Reproduce clips personalizados con sonido y quita el fondo verde usando la GPU.',
-    shot: 'alertas',
-    video: './tutorials/alertas-croma.mp4',
-    captions: './tutorials/alertas-croma-es.vtt',
-    poster: './tutorials/alertas-croma-poster.jpg',
-    steps: [
-      'Entra al módulo Alertas y crea una regla por regalo o mínimo de monedas.',
-      'Carga tu clip .mp4 o .webm y ajusta el volumen y la duración.',
-      'Activa el Filtro Croma GPU en los videos que tengan pantalla verde.',
-      'Pulsa Probar alerta para verificar que la cola se muestre limpia en OBS.'
-    ],
-    tip: 'Usa clips breves de 2 a 5 segundos para que las ráfagas de regalos no saturen la cola.'
-  },
-  {
-    id: 'minecraft-studio',
-    category: 'Juegos',
-    title: 'Minecraft Studio 1.20.1 (PaperMC)',
-    duration: '0:51',
-    level: 'Intermedio',
-    summary: 'Crea o conecta tu servidor Paper 1.20.1 y dispara efectos o jefes por cada regalo.',
-    shot: 'minecraft',
-    video: './tutorials/minecraft-studio.mp4',
-    captions: './tutorials/minecraft-studio-es.vtt',
-    poster: './tutorials/minecraft-studio-poster.jpg',
-    steps: [
-      'Abre Minecraft Studio y crea un servidor local Paper 1.20.1 o conecta un RCON existente.',
-      'Elige una plantilla de acción o jefe y asígnala a cada regalo.',
-      'Verifica cada efecto usando el botón Probar regla dentro de tu mundo.',
-      'Agrega el overlay de Minecraft en OBS para mostrar rachas y eventos.'
-    ],
-    tip: 'Asegúrate de tener Java instalado y probar las reglas antes de iniciar tu transmisión.'
-  },
-  {
-    id: 'roblox-duel',
-    category: 'Juegos',
-    title: 'Roblox Gift vs Gift (Duelo de equipos)',
-    duration: '0:47',
-    level: 'Básico',
-    summary: 'Divide al chat en dos bandos y convierte cada regalo en puntos hacia la victoria.',
-    shot: 'roblox',
-    video: './tutorials/roblox-duel.mp4',
-    captions: './tutorials/roblox-duel-es.vtt',
-    poster: './tutorials/roblox-duel-poster.jpg',
-    steps: [
-      'Abre el panel Roblox y elige los regalos del Equipo A y del Equipo B.',
-      'Define la meta de puntos o rondas necesarias para ganar el duelo.',
-      'Copia el enlace del overlay Gift vs Gift y pégalo en OBS.',
-      'Usa el reinicio de marcador o la prueba rápida para validar el conteo.'
-    ],
-    tip: 'Combina un regalo económico de 1 moneda por bando para mantener el ritmo constante.'
-  },
-  {
-    id: 'celular-studio',
-    category: 'Celular Studio',
-    title: 'Celular Studio y Galactik Cam (Android)',
-    duration: '0:52',
-    level: 'Plan Pago',
-    summary: 'Transmite pantalla de juego o cámara desde Android por Wi-Fi local, Hotspot o USB.',
-    shot: 'celular',
-    video: './tutorials/celular-studio.mp4',
-    captions: './tutorials/celular-studio-es.vtt',
-    poster: './tutorials/celular-studio-poster.jpg',
-    steps: [
-      'Inicia sesión en la sección Android (#celular) y descarga GalactikCam.apk v1.0.5 en tu teléfono.',
-      'En Galactik App de PC abre Herramientas → Celular Studio y enciende el servidor local (puerto 4450).',
-      'Abre Galactik Cam conectado al mismo Wi-Fi, Hotspot o cable USB y escanea el código QR.',
-      'Elige transmitir pantalla de juego o cámara con audio independiente a 24 kHz.'
-    ],
-    tip: 'La app funciona en red local sin consumir internet e incluye auto-reconexión segura tras el primer QR.'
-  }
+
+/** Mismos módulos, colores y arte que la pantalla de inicio de la app. */
+export const modules: Module[] = [
+  { id: 'live', name: 'TikPrime LIVE', kicker: 'Para TikTok LIVE en Windows', title: 'Tu directo reacciona solo.', text: 'Cada regalo, like o comentario puede mostrar un video, hablar o mover tu juego. Tú solo transmites.', accent: '#8AB4FF' },
+  { id: 'alerts', name: 'Alertas', kicker: 'Videos por regalo', title: 'Una Rosa, un video.', text: 'Alguien te manda un regalo y salta un video con sonido en tu pantalla. Con PRO usas tus propios videos.', accent: '#FF8AA8' },
+  { id: 'tts', name: 'Voz del chat', kicker: 'Tu chat en voz alta', title: 'Escucha sin leer.', text: 'La app lee los comentarios de tu directo. Tú eliges la voz y quién puede hablar.', accent: '#7EE8FF' },
+  { id: 'music', name: 'Música', kicker: 'Pedidos con !play', title: 'Tu chat pone la música.', text: 'Escriben !play y el nombre de una canción, y suena en tu directo.', accent: '#D8B4FE' },
+  { id: 'overlays', name: 'Overlays', kicker: 'Lo que ve tu público', title: 'Metas y rankings a la vista.', text: 'Muestra quién donó más, tus metas y tus redes. Copias un enlace, lo pegas en OBS y listo.', accent: '#6EE7B7' },
+  { id: 'actions', name: 'Acciones', kicker: 'Reglas automáticas', title: 'Tú decides qué pasa.', text: 'Une cada regalo, like o seguidor con un sonido, un mensaje, un video o un efecto en tu juego.', accent: '#FBBF6B' },
+  { id: 'extensible', name: 'Extensible', kicker: 'Un reloj que crece', title: 'Tu público alarga el directo.', text: 'Un contador en pantalla que suma tiempo cuando llegan regalos, seguidores o taps.', accent: '#F9D06B' },
+  { id: 'roblox', name: 'Roblox', kicker: 'Duelo de regalos', title: 'Rosas contra GGs.', text: 'Tu público se divide en dos equipos y cada regalo suma puntos al suyo.', accent: '#9DB8FF' },
+  { id: 'minecraft', name: 'Minecraft', kicker: 'Regalos que cambian tu mundo', title: 'Te mandan TNT de verdad.', text: 'Cada regalo hace aparecer monstruos, cofres o TNT en tu partida.', accent: '#B5E36A' },
+  { id: 'gta', name: 'GTA', kicker: 'Tarjetas en pantalla', title: 'Que sepan qué enviar.', text: 'Muestra sobre tu juego qué hace cada regalo, para que tu público elija.', accent: '#F9A8D4' },
+  { id: 'batallas', name: 'Batallas', kicker: 'Cuando te enfrentas a otro creador', title: 'Tu batalla se ve en grande.', text: 'Una barra más clara que la de TikTok, con animaciones para guantes, niebla y victoria.', accent: '#FF8FA3' },
+  { id: 'celular', name: 'Celular', kicker: 'Tu Android como cámara', title: 'Tu celular, en tu directo.', text: 'Lleva la cámara o el juego de tu Android a la PC por Wi-Fi o con cable.', accent: '#7DD3FC' }
 ]
-export const faqs=[
- ['¿Puedo usarlo desde mi celular?','Galactik se instala en Windows 10 y 11. Desde el celular puedes probar esta demo y copiar el enlace para abrirlo después en tu PC.'],
- ['¿Funciona en una laptop de pocos recursos?','Hay un modo de bajo consumo. El rendimiento depende del equipo, del juego y del programa de transmisión. Prueba el plan Free en tu laptop antes de comprar.'],
- ['¿Necesito saber configurar un servidor?','Para Minecraft puedes crear el servidor desde Galactik o conectar el que ya tienes. El juego y Java se instalan por separado.'],
- ['¿Qué incluye el plan gratis?','Con tu cuenta tienes 2 horas diarias de directo, 6 acciones, 6 reglas de Minecraft y overlays con marca de agua. Puedes seguir en Free sin tarjeta.'],
- ['¿Cómo activo un plan o un pase?','Elige tu plan y se abrirá WhatsApp con el mensaje preparado. Confirma el precio y el método de pago con el equipo antes de pagar. La activación es manual.'],
- ['¿Dónde pido ayuda para mi primer LIVE?','Escríbenos por WhatsApp o busca a cj7_tutoriales en Discord. Cuéntanos qué juego y programa de transmisión usas.']
+
+export interface Gift { name: string; file: string; who: string; the: string; one: string }
+export const gifts: Gift[] = [
+  { name: 'Rosa', file: 'rose-1-coins', who: 'Luna', the: 'la', one: 'una' },
+  { name: 'GG', file: 'gg-1-coins', who: 'Dani', the: 'el', one: 'un' },
+  { name: 'Galaxia', file: 'galaxy-1000-coins', who: 'Alex', the: 'la', one: 'una' }
+]
+
+export const reactions = [
+  { id: 'video', label: 'salga un video', art: 'alerts', accent: '#FF8AA8', line: (g: Gift) => `¡Gracias por ${g.the} ${g.name}, ${g.who}!`, note: 'Se crea en Alertas' },
+  { id: 'voz', label: 'la app lo diga en voz alta', art: 'tts', accent: '#7EE8FF', line: (g: Gift) => `«${g.who} envió ${g.one} ${g.name}»`, note: 'Se crea en Voz del chat' },
+  { id: 'minecraft', label: 'caiga TNT en Minecraft', art: 'minecraft', accent: '#B5E36A', line: (g: Gift) => `${g.who} te lanzó TNT`, note: 'Se crea en Minecraft Studio' },
+  { id: 'tiempo', label: 'el directo dure más', art: 'extensible', accent: '#F9D06B', line: (g: Gift) => `+30 segundos por ${g.who}`, note: 'Se crea en Directo extensible' }
+]
+
+export const shots = [
+  { id: 'inicio', tab: 'Inicio', title: 'Todo parte de una pantalla', text: 'Eliges una herramienta y ves en una frase para qué sirve. Desde ahí la abres o copias su enlace.' },
+  { id: 'acciones', tab: 'Acciones', title: 'Reglas que se leen como una frase', text: 'Creas lo que pasa, eliges qué regalo lo activa y lo pruebas sin salir en vivo.' },
+  { id: 'voz', tab: 'Voz', title: 'Elige la voz y quién habla', text: 'Pruebas la voz que elijas y decides a quién lee: a todos, a tus seguidores o solo a quien dona.' },
+  { id: 'minecraft', tab: 'Minecraft', title: 'De regalo a efecto en tu mundo', text: 'Puedes crear el servidor desde la app o conectar el que ya tienes.' },
+  { id: 'roblox', tab: 'Roblox', title: 'El marcador se lleva solo', text: 'Eliges los regalos de cada equipo y la meta. La app cuenta y muestra quién gana.' },
+  { id: 'overlays', tab: 'Overlays', title: 'Copias un enlace y aparece', text: 'Cada diseño tiene su enlace para OBS o TikTok LIVE Studio y se cambia desde la app.' }
+]
+
+export const steps = [
+  ['Conecta tu usuario', 'Instala TikPrime y escribe tu @ de TikTok. Nunca te pedimos la contraseña de TikTok.'],
+  ['Elige una reacción', 'Une un regalo con lo que quieres que pase y pulsa «Probar» para verlo antes.'],
+  ['Pega el enlace', 'Agrégalo en OBS o TikTok LIVE Studio como fuente de navegador y sal en vivo.']
+]
+
+export const guides = [
+  { title: 'Mi primer directo', steps: ['Descarga TikPrime e instálalo en Windows 10 u 11.', 'Crea tu cuenta gratis o entra como invitado.', 'Escribe tu @ de TikTok, sin contraseña.', 'Abre Alertas, crea una para la Rosa y pulsa «Probar».'], tip: 'Con cuenta gratis no hay límite de horas. Como invitado tienes 1 hora al día.' },
+  { title: 'Ponerlo en OBS o LIVE Studio', steps: ['En la herramienta que quieras, pulsa «Copiar enlace».', 'En OBS o LIVE Studio agrega una fuente de navegador y pega el enlace.', 'Usa el tamaño que la app te muestra junto al enlace.'], tip: 'Deja TikPrime abierta durante todo el directo: es la que recibe los regalos.' },
+  { title: 'Alertas con tu propio video', steps: ['Entra a Alertas y elige el regalo.', 'Sube tu video y ajusta el volumen.', 'Si tiene fondo verde, enciende el croma.', 'Pulsa «Probar» para verlo en OBS.'], tip: 'Los videos propios y el croma son del plan PRO. Los clips de 2 a 5 segundos funcionan mejor.' },
+  { title: 'Minecraft con regalos', steps: ['Abre Minecraft Studio y crea un servidor o conecta el tuyo.', 'Elige un efecto y el regalo que lo activa.', 'Entra a tu mundo y pulsa «Probar».'], tip: 'Minecraft y Java se instalan aparte.' },
+  { title: 'Duelo de Roblox', steps: ['Elige los regalos del equipo A y del equipo B.', 'Pon la meta para ganar.', 'Copia el enlace del marcador y pégalo en OBS.'], tip: 'Con regalos de 1 moneda en cada equipo participa más gente.' },
+  { title: 'Usar mi Android como cámara', steps: ['En la PC abre Celular Studio y pulsa «Iniciar receptor».', 'En tu Android instala TikPrimeCel y escanea el código.', 'Elige en la PC la calidad. El celular la recibe solo.', 'Copia el enlace y pégalo en OBS.'], tip: 'El celular y la PC deben estar en la misma red Wi-Fi, o unidos por cable USB. No gasta internet.' }
+]
+
+export const plans = [
+  { id: 'Free', month: 0, year: 0, tag: 'Para empezar y probar', items: ['Sin límite de horas con cuenta gratis', '6 acciones y 6 reglas de Minecraft', '2 voces para leer el chat', 'Overlays básicos con marca de agua'] },
+  { id: 'Plus', month: 9, year: 89, tag: 'Un juego completo', items: ['Roblox o Minecraft completo, tú eliges', 'Todos los overlays sin marca de agua', 'Todas las voces normales', 'TikPrimeCel: tu Android como cámara'] },
+  { id: 'Pro', month: 15, year: 144, tag: 'Todo desbloqueado', items: ['Roblox y Minecraft completos', 'Alertas con tus propios videos y croma', 'Música por chat y voces de personajes', 'Plugins y mods PRO de Minecraft', 'TikPrimeCel: tu Android como cámara', '5 pases PRO de 24 h al mes para regalar'] }
+]
+
+export const faqs = [
+  ['Ya usaba Galactik App. ¿Qué cambia?', 'El nombre, el diseño y varias mejoras. Tu cuenta, tu plan, tus reglas y los enlaces que pegaste en OBS siguen siendo los mismos. Abre Galactik App y acepta la actualización, o instala TikPrime encima.'],
+  ['¿Necesita mi contraseña de TikTok?', 'No. Solo escribes tu @ y la app lee lo que pasa en tu directo mientras transmites. Es una herramienta independiente, sin relación oficial con TikTok.'],
+  ['¿Funciona en una laptop sencilla?', 'Tiene un modo de bajo consumo. El resultado depende de tu equipo, del juego y del programa de transmisión. Prueba gratis antes de pagar.'],
+  ['¿Funciona en Mac o en el celular?', 'TikPrime es para Windows 10 y 11. TikPrimeCel es la app de Android que manda la cámara o la pantalla a tu PC.'],
+  ['¿Cómo pago?', 'Eliges el plan y se abre WhatsApp con el mensaje listo. Confirmas el precio y el método con nosotros antes de pagar. La activación es manual.'],
+  ['Windows me avisa que no conoce la app', 'Pasa con programas nuevos. Descárgala solo desde esta página, pulsa «Más información» y luego «Ejecutar de todas formas».']
 ]
