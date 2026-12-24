@@ -19,7 +19,7 @@ head_sampling_rate = 1
 persist = true
 
 [vars]
-ALLOWED_ORIGINS = "https://galactik-landing.vercel.app,https://cyber-gz7.github.io,http://localhost:5173"
+ALLOWED_ORIGINS = "https://tikprime.vercel.app,https://galactik-landing.vercel.app,https://cyber-gz7.github.io,http://localhost:5173"
 GITHUB_REPO = "cyber-gz7/galactik-apk"
 APK_OBJECT_KEY = "GalactikCam.apk"
 

@@ -1,4 +1,4 @@
-export const site = 'https://galactik-landing.vercel.app/'
+export const site = 'https://tikprime.vercel.app/'
 export const download = 'https://github.com/cyber-gz7/galactik-landing/releases/latest/download/TikPrime_x64-setup.exe'
 export const releases = 'https://api.github.com/repos/cyber-gz7/galactik-landing/releases/latest'
 export const contact = (topic: string) => 'https://wa.me/@cybergz7?text=' + encodeURIComponent('Hola, me interesa TikPrime. ' + topic)

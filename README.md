@@ -4,7 +4,7 @@ Página de **TikPrime** (antes Galactik App) y repositorio público donde se pub
 
 TikPrime es una app de Windows para creadores de TikTok LIVE: alertas por regalo, voz del chat, overlays para OBS y TikTok LIVE Studio, acciones y eventos, Roblox, Minecraft y tu celular como cámara con TikPrimeCel.
 
-- **Página:** https://cyber-gz7.github.io/galactik-landing/ y https://galactik-landing.vercel.app/
+- **Página:** https://cyber-gz7.github.io/galactik-landing/ y https://tikprime.vercel.app/
 - **Instalador:** [TikPrime para Windows](https://github.com/cyber-gz7/galactik-landing/releases/latest/download/TikPrime_x64-setup.exe)
 
 ## Desarrollo
